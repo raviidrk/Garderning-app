@@ -1,30 +1,65 @@
 import {
   Component,
   OnInit,
-  HostListener,
   inject,
-  signal,
-  computed
+  signal
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule
+} from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { Category } from '../../../models/category.model';
-
 import { CATEGORY_API } from '../../../services/category-api';
+import { CategoryForm } from '../category-form/category-form';
 
-import {
-  CategoryForm
-} from '../category-form/category-form';
+@Component({
+  selector: 'app-confirm-delete-dialog',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule],
+  template: `
+    <h2 mat-dialog-title class="font-serif">Delete Category</h2>
+    <mat-dialog-content>
+      <p class="text-sm">
+        Are you sure you want to delete <strong>"{{ data.name }}"</strong>?
+      </p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-stroked-button type="button" [mat-dialog-close]="false">Cancel</button>
+      <button mat-flat-button color="warn" type="button" [mat-dialog-close]="true">Delete</button>
+    </mat-dialog-actions>
+  `
+})
+export class ConfirmCategoryDeleteDialog {
+  readonly data = inject<{ name: string }>(MAT_DIALOG_DATA);
+}
 
 @Component({
   selector: 'app-category-list',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
-    CategoryForm
+    MatButtonModule,
+    MatCardModule,
+    MatChipsModule,
+    MatDialogModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    MatSnackBarModule,
+    MatTableModule,
+    MatTooltipModule
   ],
   templateUrl: './category-list.html',
   styleUrl: './category-list.css'
@@ -33,41 +68,28 @@ export class CategoryList implements OnInit {
 
   private categoryApi = inject(CATEGORY_API);
 
+  private dialog = inject(MatDialog);
+
+  private snackBar = inject(MatSnackBar);
+
+  readonly displayedColumns: string[] = [
+    'image',
+    'name',
+    'tamilName',
+    'slug',
+    'productCount',
+    'status',
+    'actions'
+  ];
+
   categories = signal<Category[]>([]);
-
-  searchText = signal('');
-
-  showForm = signal(false);
-
-  selectedCategory = signal<Category | null>(null);
 
   loading = signal(false);
 
   errorMessage = signal('');
 
-  // Filter categories based on search
-  filteredCategories = computed(() => {
-
-    const search = this.searchText().trim().toLowerCase();
-
-    return this.categories().filter(category => {
-
-      return (
-        category.name.toLowerCase().includes(search) ||
-        (category.tamilName ?? '').toLowerCase().includes(search)
-      );
-    });
-  });
-
   ngOnInit(): void {
     this.loadCategories();
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.showForm()) {
-      this.closeForm();
-    }
   }
 
   loadCategories(): void {
@@ -90,31 +112,31 @@ export class CategoryList implements OnInit {
   }
 
   addCategory(): void {
-
-    this.selectedCategory.set(null);
-
-    this.showForm.set(true);
+    this.openCategoryDialog(null);
   }
 
   editCategory(category: Category): void {
-
-    this.selectedCategory.set(category);
-
-    this.showForm.set(true);
+    this.openCategoryDialog(category);
   }
 
-  closeForm(): void {
+  private openCategoryDialog(category: Category | null): void {
+    const dialogRef = this.dialog.open(CategoryForm, {
+      width: '580px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: { category }
+    });
 
-    this.showForm.set(false);
-
-    this.selectedCategory.set(null);
-  }
-
-  onSaved(): void {
-
-    this.closeForm();
-
-    this.loadCategories();
+    dialogRef.afterClosed().subscribe(saved => {
+      if (saved) {
+        this.loadCategories();
+        this.snackBar.open(
+          category ? 'Category updated successfully.' : 'Category created successfully.',
+          'Dismiss',
+          { duration: 3000 }
+        );
+      }
+    });
   }
 
   toggleStatus(category: Category): void {
@@ -129,7 +151,14 @@ export class CategoryList implements OnInit {
 
     this.categoryApi.update(category.id, request).subscribe({
 
-      next: () => this.loadCategories(),
+      next: () => {
+        this.loadCategories();
+        this.snackBar.open(
+          `Category "${category.name}" ${request.isActive ? 'activated' : 'deactivated'}.`,
+          'Dismiss',
+          { duration: 3000 }
+        );
+      },
 
       error: error => {
         this.errorMessage.set(error.message);
@@ -148,23 +177,34 @@ export class CategoryList implements OnInit {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${category.name}"?`
-    );
+    const dialogRef = this.dialog.open(ConfirmCategoryDeleteDialog, {
+      width: '400px',
+      maxWidth: '95vw',
+      data: { name: category.name }
+    });
 
-    if (!confirmed) return;
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
 
-    this.categoryApi.delete(category.id).subscribe({
+      this.categoryApi.delete(category.id).subscribe({
 
-      next: () => this.loadCategories(),
+        next: () => {
+          this.loadCategories();
+          this.snackBar.open(
+            `Category "${category.name}" deleted.`,
+            'Dismiss',
+            { duration: 3000 }
+          );
+        },
 
-      error: error => {
-        this.errorMessage.set(error.message);
-      }
+        error: error => {
+          this.errorMessage.set(error.message);
+        }
+      });
     });
   }
 
-  trackById(index: number, category: Category): string {
+  trackById(_index: number, category: Category): string {
     return category.id;
   }
 }

@@ -27,7 +27,12 @@ export const routes: Routes = [
     title: 'Contact Us | Babu Organic Garden'
   },
   {
+    path: 'admin/categories',
+    loadComponent: () =>
+      import('./pages/MastersPage/category-list/category-list').then(m => m.CategoryList)
+  },
+  {
     path: '**',
     redirectTo: ''
-  }
+  }   
 ];

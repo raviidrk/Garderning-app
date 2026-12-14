@@ -1,0 +1,27 @@
+.category-thumbnail {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e7e5e4;
+}
+
+.category-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #f5f5f4;
+  color: #78716c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:host-context(.dark) .category-thumbnail {
+  border-color: #3f3f46;
+}
+
+:host-context(.dark) .category-placeholder {
+  background: #27272a;
+  color: #a1a1aa;
+}

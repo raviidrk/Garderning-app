@@ -1,12 +1,29 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import {
+  ApplicationConfig,
+  provideBrowserGlobalErrorListeners
+} from '@angular/core';
+
+import {
+  provideRouter,
+  withInMemoryScrolling
+} from '@angular/router';
+
+import {
+  provideClientHydration,
+  withEventReplay
+} from '@angular/platform-browser';
+
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 import { routes } from './app.routes';
+
+import { CATEGORY_API } from './services/category-api';
+import { MockCategoryService } from './services/mock-category.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+
     provideRouter(
       routes,
       withInMemoryScrolling({
@@ -14,6 +31,15 @@ export const appConfig: ApplicationConfig = {
         anchorScrolling: 'enabled'
       })
     ),
-    provideClientHydration(withEventReplay())
+
+    provideClientHydration(withEventReplay()),
+
+    provideAnimationsAsync(),
+
+    // Category API configuration
+    {
+      provide: CATEGORY_API,
+      useClass: MockCategoryService
+    }
   ]
 };

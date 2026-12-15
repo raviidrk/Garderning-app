@@ -15,10 +15,12 @@ import {
 
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
+import { provideHttpClient, withFetch } from '@angular/common/http';
+
 import { routes } from './app.routes';
 
 import { CATEGORY_API } from './services/category-api';
-import { MockCategoryService } from './services/mock-category.service';
+import { CategoryService } from './services/category.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -36,10 +38,12 @@ export const appConfig: ApplicationConfig = {
 
     provideAnimationsAsync(),
 
+    provideHttpClient(withFetch()),
+
     // Category API configuration
     {
       provide: CATEGORY_API,
-      useClass: MockCategoryService
+      useClass: CategoryService
     }
   ]
 };

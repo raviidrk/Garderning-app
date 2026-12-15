@@ -1,13 +1,17 @@
 
 import {
+  ChangeDetectorRef,
   Component,
+  ElementRef,
   Input,
   Output,
   EventEmitter,
   OnInit,
   OnChanges,
   SimpleChanges,
-  inject
+  ViewChild,
+  inject,
+  signal
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -72,13 +76,23 @@ export class CategoryForm implements OnInit, OnChanges {
 
   private categoryApi = inject(CATEGORY_API);
 
+  private cdr = inject(ChangeDetectorRef);
+
   private dialogRef = inject(MatDialogRef<CategoryForm, boolean>, { optional: true });
 
   private dialogData = inject<CategoryFormDialogData | null>(MAT_DIALOG_DATA, { optional: true });
 
-  loading = false;
+  @ViewChild('imageFileInput') private imageFileInput?: ElementRef<HTMLInputElement>;
 
-  errorMessage = '';
+  readonly maxImageSizeBytes = 1.5 * 1024 * 1024;
+
+  loading = signal(false);
+
+  errorMessage = signal('');
+
+  imageError = signal('');
+
+  imagePreviewUrl = signal('');
 
   form = this.fb.nonNullable.group({
 
@@ -87,11 +101,13 @@ export class CategoryForm implements OnInit, OnChanges {
       Validators.maxLength(100)
     ]],
 
-    tamilName: ['', Validators.maxLength(100)],
-
     description: ['', Validators.maxLength(500)],
 
     imageUrl: [''],
+
+    imageData: [''],
+
+    imageContentType: [''],
 
     isActive: [true]
   });
@@ -113,42 +129,102 @@ export class CategoryForm implements OnInit, OnChanges {
   private loadCategory(): void {
 
     if (this.category) {
+      const preview = this.category.imageUrl ?? '';
 
       this.form.patchValue({
         name: this.category.name,
-        tamilName: this.category.tamilName ?? '',
         description: this.category.description ?? '',
-        imageUrl: this.category.imageUrl ?? '',
+        imageUrl: preview,
+        imageData: this.category.imageData ?? '',
+        imageContentType: this.category.imageContentType ?? '',
         isActive: this.category.isActive
       });
+      this.imagePreviewUrl.set(preview);
 
     } else {
 
       this.form.reset({
         name: '',
-        tamilName: '',
         description: '',
         imageUrl: '',
+        imageData: '',
+        imageContentType: '',
         isActive: true
       });
+      this.imagePreviewUrl.set('');
     }
 
-    this.errorMessage = '';
+    if (this.imageFileInput) {
+      this.imageFileInput.nativeElement.value = '';
+    }
+    this.imageError.set('');
+    this.errorMessage.set('');
+  }
+
+  onImageFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+
+    if (file.size > this.maxImageSizeBytes) {
+      this.imageError.set('Image size must be 1.5 MB or less.');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.imageError.set('');
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const base64Match = /^data:([^;]+);base64,(.*)$/s.exec(result);
+
+      this.form.patchValue({
+        imageUrl: result,
+        imageContentType: base64Match?.[1] || file.type || 'image/jpeg',
+        imageData: base64Match?.[2] || ''
+      });
+      this.imagePreviewUrl.set(result);
+      this.cdr.markForCheck();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearImage(): void {
+    this.form.patchValue({
+      imageUrl: '',
+      imageData: '',
+      imageContentType: ''
+    });
+    this.imagePreviewUrl.set('');
+    this.imageError.set('');
+    if (this.imageFileInput) {
+      this.imageFileInput.nativeElement.value = '';
+    }
+    this.cdr.markForCheck();
   }
 
   submit(): void {
 
-    if (this.form.invalid || this.loading) {
+    if (this.form.invalid || this.loading()) {
 
       this.form.markAllAsTouched();
 
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
-    const data: CategoryRequest = this.form.getRawValue();
+    const rawValue = this.form.getRawValue();
+    const data: CategoryRequest = {
+      ...rawValue,
+      createdBy: this.category?.createdBy,
+      createdAt: this.category?.createdAt
+    };
 
     const request = this.category
       ? this.categoryApi.update(this.category.id, data)
@@ -157,15 +233,16 @@ export class CategoryForm implements OnInit, OnChanges {
     request.subscribe({
 
       next: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.saved.emit();
         this.dialogRef?.close(true);
       },
 
       error: error => {
-        this.loading = false;
-        this.errorMessage =
-          error.message || 'Unable to save category';
+        this.loading.set(false);
+        this.errorMessage.set(
+          error.message || 'Unable to save category'
+        );
       }
     });
   }

@@ -75,9 +75,6 @@ export class CategoryList implements OnInit {
   readonly displayedColumns: string[] = [
     'image',
     'name',
-    'tamilName',
-    'slug',
-    'productCount',
     'status',
     'actions'
   ];
@@ -97,7 +94,7 @@ export class CategoryList implements OnInit {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.categoryApi.getAll().subscribe({
+    this.categoryApi.getAll({ activeOnly: false }).subscribe({
 
       next: data => {
         this.categories.set(data);
@@ -139,41 +136,8 @@ export class CategoryList implements OnInit {
     });
   }
 
-  toggleStatus(category: Category): void {
-
-    const request = {
-      name: category.name,
-      tamilName: category.tamilName,
-      description: category.description,
-      imageUrl: category.imageUrl,
-      isActive: !category.isActive
-    };
-
-    this.categoryApi.update(category.id, request).subscribe({
-
-      next: () => {
-        this.loadCategories();
-        this.snackBar.open(
-          `Category "${category.name}" ${request.isActive ? 'activated' : 'deactivated'}.`,
-          'Dismiss',
-          { duration: 3000 }
-        );
-      },
-
-      error: error => {
-        this.errorMessage.set(error.message);
-      }
-    });
-  }
-
   deleteCategory(category: Category): void {
-
-    if (category.productCount > 0) {
-
-      this.errorMessage.set(
-        'This category contains products and cannot be deleted.'
-      );
-
+    if (!category.isActive) {
       return;
     }
 
@@ -186,7 +150,18 @@ export class CategoryList implements OnInit {
     dialogRef.afterClosed().subscribe(confirmed => {
       if (!confirmed) return;
 
-      this.categoryApi.delete(category.id).subscribe({
+      const request = {
+        name: category.name,
+        description: category.description,
+        imageUrl: category.imageUrl,
+        imageData: category.imageData,
+        imageContentType: category.imageContentType,
+        isActive: false,
+        createdBy: category.createdBy,
+        createdAt: category.createdAt
+      };
+
+      this.categoryApi.update(category.id, request).subscribe({
 
         next: () => {
           this.loadCategories();

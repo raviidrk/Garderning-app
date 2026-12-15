@@ -26,12 +26,29 @@
 }
 
 .category-preview {
-  width: 72px;
-  height: 56px;
+  width: 120px;
+  height: 120px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid #d6d3d1;
-  margin-top: 2px;
+}
+
+.category-preview-placeholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  border: 1px dashed #d6d3d1;
+  background-color: #f5f5f4;
+  color: #78716c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-preview-placeholder mat-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
 }
 
 .error-banner {
@@ -53,6 +70,12 @@
 
 :host-context(.dark) .category-preview {
   border-color: #3f3f46;
+}
+
+:host-context(.dark) .category-preview-placeholder {
+  border-color: #3f3f46;
+  background-color: #27272a;
+  color: #a1a1aa;
 }
 
 :host-context(.dark) .error-banner {

@@ -2,7 +2,6 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { LanguageService } from '../../services/language.service';
 import { ThemeService } from '../../services/theme.service';
 import { CartService } from '../../services/cart.service';
 import { WishlistService } from '../../services/wishlist.service';
@@ -15,7 +14,6 @@ import { ProductService } from '../../services/product.service';
   templateUrl: './header.component.html'
 })
 export class HeaderComponent {
-  langService = inject(LanguageService);
   themeService = inject(ThemeService);
   cartService = inject(CartService);
   wishlistService = inject(WishlistService);

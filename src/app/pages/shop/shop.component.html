@@ -8,13 +8,10 @@
           <span>🌿</span> <span>BABU ORGANIC GARDEN BOTANICALS</span>
         </div>
         <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
-          {{ langService.isTamil() ? 'செடிகள் & கார்டன் உபகரணங்கள்' : 'Plants, Seeds & Gardening Supplies' }}
+          Plants, Seeds & Gardening Supplies
         </h1>
         <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">
-          {{ langService.isTamil()
-            ? 'சென்னை காலநிலைக்கு ஏற்றவாறு இயற்கை உரம் மற்றும் வேப்ப எண்ணெயால் பராமரிக்கப்பட்ட செடிகள்.'
-            : 'Climate-tested plants, UV-stabilized grow bags and organic compost delivered safely to your doorstep.'
-          }}
+          Climate-tested plants, UV-stabilized grow bags and organic compost delivered safely to your doorstep.
         </p>
       </div>
 
@@ -47,15 +44,15 @@
 
       <!-- Sorting Select -->
       <div class="flex items-center gap-2">
-        <label class="text-xs font-semibold text-stone-500 hidden sm:inline">{{ langService.t('sortBy') }}:</label>
+        <label class="text-xs font-semibold text-stone-500 hidden sm:inline">Sort By:</label>
         <select
           [ngModel]="sortBy()"
           (ngModelChange)="sortBy.set($event)"
           class="text-xs py-2 px-3 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-stone-800 dark:text-stone-200 focus:outline-hidden font-medium">
-          <option value="featured">{{ langService.t('featured') }}</option>
-          <option value="price-asc">{{ langService.t('priceLowHigh') }}</option>
-          <option value="price-desc">{{ langService.t('priceHighLow') }}</option>
-          <option value="rating">{{ langService.t('ratingHigh') }}</option>
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
         </select>
       </div>
     </div>
@@ -102,7 +99,7 @@
       <button
         (click)="resetFilters()"
         class="text-xs text-rose-600 dark:text-rose-400 hover:underline font-bold ml-2">
-        {{ langService.t('clearFilters') }}
+        Clear All Filters
       </button>
     </div>
 
@@ -115,7 +112,7 @@
 
           <div class="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-zinc-800">
             <h2 class="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">
-              {{ langService.t('filterBy') }}
+              Filter Plants & Care
             </h2>
             <button
               *ngIf="activeFilterCount() > 0"
@@ -184,7 +181,7 @@
           <!-- Sunlight requirement filter -->
           <div class="space-y-2 pt-3 border-t border-stone-100 dark:border-zinc-800">
             <h3 class="text-xs font-bold text-stone-700 dark:text-stone-300 uppercase tracking-wider">
-              {{ langService.t('lightLevel') }}
+              Light Requirement
             </h3>
             <div class="space-y-1.5 text-xs">
               <button
@@ -203,7 +200,7 @@
                 [class.text-[#1b4332]]="selectedLight() === 'bright-direct'"
                 [class.font-bold]="selectedLight() === 'bright-direct'"
                 class="w-full text-left p-2 rounded-xl hover:bg-stone-50 dark:hover:bg-zinc-800 text-stone-700 dark:text-stone-300 transition flex items-center gap-2">
-                <span>☀️</span> <span>{{ langService.t('brightDirect') }}</span>
+                <span>☀️</span> <span>Bright Direct Sunlight</span>
               </button>
               <button
                 type="button"
@@ -212,7 +209,7 @@
                 [class.text-[#1b4332]]="selectedLight() === 'bright-indirect'"
                 [class.font-bold]="selectedLight() === 'bright-indirect'"
                 class="w-full text-left p-2 rounded-xl hover:bg-stone-50 dark:hover:bg-zinc-800 text-stone-700 dark:text-stone-300 transition flex items-center gap-2">
-                <span>⛅</span> <span>{{ langService.t('brightIndirect') }}</span>
+                <span>⛅</span> <span>Bright Indirect Light</span>
               </button>
               <button
                 type="button"
@@ -221,7 +218,7 @@
                 [class.text-[#1b4332]]="selectedLight() === 'low-light'"
                 [class.font-bold]="selectedLight() === 'low-light'"
                 class="w-full text-left p-2 rounded-xl hover:bg-stone-50 dark:hover:bg-zinc-800 text-stone-700 dark:text-stone-300 transition flex items-center gap-2">
-                <span>🌑</span> <span>{{ langService.t('lowLight') }}</span>
+                <span>🌑</span> <span>Low Light / Indoor Shade</span>
               </button>
             </div>
           </div>
@@ -229,7 +226,7 @@
           <!-- Placement filter -->
           <div class="space-y-2 pt-3 border-t border-stone-100 dark:border-zinc-800">
             <h3 class="text-xs font-bold text-stone-700 dark:text-stone-300 uppercase tracking-wider">
-              {{ langService.t('placement') }}
+              Placement
             </h3>
             <div class="grid grid-cols-2 gap-1.5 text-xs">
               <button
@@ -263,7 +260,7 @@
           <div class="space-y-3 pt-3 border-t border-stone-100 dark:border-zinc-800 text-xs">
             <label class="flex items-center justify-between cursor-pointer">
               <span class="flex items-center gap-2 font-semibold text-stone-800 dark:text-stone-200">
-                <span>🐾</span> <span>{{ langService.t('petSafe') }}</span>
+                <span>🐾</span> <span>Pet-Safe Only (Non-Toxic)</span>
               </span>
               <input
                 type="checkbox"
@@ -323,7 +320,7 @@
             type="button"
             (click)="resetFilters()"
             class="px-5 py-2.5 rounded-full bg-[#1b4332] text-white text-xs font-bold hover:bg-[#2d6a4f] transition">
-            {{ langService.t('clearFilters') }}
+            Clear All Filters
           </button>
         </div>
 

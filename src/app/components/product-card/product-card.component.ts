@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Product } from '../../models/product.model';
 import { CartService } from '../../services/cart.service';
 import { WishlistService } from '../../services/wishlist.service';
-import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-product-card',
@@ -18,7 +17,6 @@ export class ProductCardComponent {
 
   cartService = inject(CartService);
   wishlistService = inject(WishlistService);
-  langService = inject(LanguageService);
 
   selectedPack = signal<string>('Pack of 1');
   isAddedAnimation = signal<boolean>(false);

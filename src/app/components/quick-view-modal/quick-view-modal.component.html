@@ -36,7 +36,7 @@
           <!-- Category & Rating -->
           <div class="flex items-center justify-between text-xs mb-1">
             <span class="font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
-              {{ langService.isTamil() ? product.categoryTamil : product.categoryLabel }}
+              {{ product.categoryLabel }}
             </span>
             <div class="flex items-center gap-1 text-amber-500 font-bold">
               <span>★</span>
@@ -61,13 +61,13 @@
               ₹{{ product.originalPrice }}
             </span>
             <span *ngIf="product.discountPercent > 0" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md">
-              {{ product.discountPercent }}% {{ langService.t('off') }}
+              {{ product.discountPercent }}% OFF
             </span>
           </div>
 
           <!-- Description -->
           <p class="text-xs text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">
-            {{ langService.isTamil() ? product.tamilDescription : product.description }}
+            {{ product.description }}
           </p>
 
           <!-- Care Grid (If plant) -->
@@ -152,7 +152,7 @@
               <svg *ngIf="!isAddedAnimation()" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
               </svg>
-              <span>{{ isAddedAnimation() ? langService.t('addedToCart') : langService.t('addToCart') }} (₹{{ product.price * quantity() }})</span>
+              <span>{{ isAddedAnimation() ? 'Added!' : 'Add to Cart' }} (₹{{ product.price * quantity() }})</span>
             </button>
 
             <!-- WhatsApp Chat for Plant Inquiry -->

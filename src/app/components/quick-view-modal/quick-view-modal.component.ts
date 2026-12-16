@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product } from '../../models/product.model';
 import { CartService } from '../../services/cart.service';
-import { LanguageService } from '../../services/language.service';
 import { WishlistService } from '../../services/wishlist.service';
 
 @Component({
@@ -17,7 +16,6 @@ export class QuickViewModalComponent {
   @Output() close = new EventEmitter<void>();
 
   cartService = inject(CartService);
-  langService = inject(LanguageService);
   wishlistService = inject(WishlistService);
 
   selectedPack = signal<string>('Pack of 1');

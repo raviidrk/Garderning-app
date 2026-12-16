@@ -1,7 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-about',
@@ -10,7 +9,6 @@ import { LanguageService } from '../../services/language.service';
   templateUrl: './about.component.html'
 })
 export class AboutComponent implements OnInit {
-  langService = inject(LanguageService);
   route = inject(ActivatedRoute);
 
   activeSection = signal<'story' | 'shipping' | 'refund' | 'privacy' | 'terms'>('story');

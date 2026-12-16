@@ -1,6 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-whatsapp-fab',
@@ -10,7 +9,7 @@ import { LanguageService } from '../../services/language.service';
     <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 group">
       <!-- Tooltip -->
       <div class="absolute right-full bottom-1/2 translate-y-1/2 mr-3 px-3 py-1.5 rounded-xl bg-stone-900/90 backdrop-blur-xs text-white text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg hidden sm:block">
-        {{ langService.isTamil() ? 'வாட்ஸ்அப்பில் செடிகள் பற்றி கேட்கலாம்' : 'Chat with Babu Organic Garden on WhatsApp' }}
+        Chat with Babu Organic Garden on WhatsApp
         <div class="absolute top-1/2 -right-1 -translate-y-1/2 border-4 border-transparent border-l-stone-900/90"></div>
       </div>
 
@@ -31,13 +30,9 @@ import { LanguageService } from '../../services/language.service';
   `
 })
 export class WhatsAppFabComponent {
-  langService = inject(LanguageService);
-
   getWhatsAppUrl(): string {
     const text = encodeURIComponent(
-      this.langService.isTamil()
-        ? 'வணக்கம் பாபு ஆர்கானிக் கார்டன்! உங்கள் இயற்கை செடிகள் மற்றும் கார்டன் பொருட்கள் பற்றி அறிய விரும்புகிறேன்.'
-        : 'Vanakkam Babu Organic Garden! I have a question regarding live organic plants and terrace garden supplies.'
+      'Vanakkam Babu Organic Garden! I have a question regarding live organic plants and terrace garden supplies.'
     );
     return `https://api.whatsapp.com/send?text=${text}`;
   }

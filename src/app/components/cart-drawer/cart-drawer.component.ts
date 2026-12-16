@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../services/cart.service';
-import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-cart-drawer',
@@ -13,7 +12,6 @@ import { LanguageService } from '../../services/language.service';
 })
 export class CartDrawerComponent {
   cartService = inject(CartService);
-  langService = inject(LanguageService);
 
   couponInput = signal<string>('');
   couponMessage = signal<{ text: string; isError: boolean } | null>(null);

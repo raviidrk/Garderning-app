@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../services/product.service';
-import { LanguageService } from '../../services/language.service';
 import { WishlistService } from '../../services/wishlist.service';
 import { Product, PlantLight, PlantPlacement } from '../../models/product.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
@@ -17,7 +16,6 @@ import { QuickViewModalComponent } from '../../components/quick-view-modal/quick
 })
 export class ShopComponent implements OnInit {
   productService = inject(ProductService);
-  langService = inject(LanguageService);
   wishlistService = inject(WishlistService);
   route = inject(ActivatedRoute);
 

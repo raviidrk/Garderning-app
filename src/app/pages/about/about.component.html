@@ -17,7 +17,7 @@
         [class.bg-[#1b4332]]="activeSection() === 'shipping'"
         [class.text-white]="activeSection() === 'shipping'"
         class="px-4 py-2 rounded-full text-xs font-bold border border-stone-300 dark:border-zinc-700 text-stone-700 dark:text-stone-300 hover:border-emerald-600 transition shrink-0">
-        {{ langService.t('shippingPolicy') }}
+        Shipping & Parcel Policy
       </button>
       <button
         type="button"
@@ -25,7 +25,7 @@
         [class.bg-[#1b4332]]="activeSection() === 'refund'"
         [class.text-white]="activeSection() === 'refund'"
         class="px-4 py-2 rounded-full text-xs font-bold border border-stone-300 dark:border-zinc-700 text-stone-700 dark:text-stone-300 hover:border-emerald-600 transition shrink-0">
-        {{ langService.t('refundPolicy') }}
+        Refund & Plant Guarantee
       </button>
       <button
         type="button"
@@ -33,7 +33,7 @@
         [class.bg-[#1b4332]]="activeSection() === 'privacy'"
         [class.text-white]="activeSection() === 'privacy'"
         class="px-4 py-2 rounded-full text-xs font-bold border border-stone-300 dark:border-zinc-700 text-stone-700 dark:text-stone-300 hover:border-emerald-600 transition shrink-0">
-        {{ langService.t('privacyPolicy') }}
+        Privacy Policy
       </button>
       <button
         type="button"
@@ -41,7 +41,7 @@
         [class.bg-[#1b4332]]="activeSection() === 'terms'"
         [class.text-white]="activeSection() === 'terms'"
         class="px-4 py-2 rounded-full text-xs font-bold border border-stone-300 dark:border-zinc-700 text-stone-700 dark:text-stone-300 hover:border-emerald-600 transition shrink-0">
-        {{ langService.t('termsConditions') }}
+        Terms & Conditions
       </button>
     </div>
 
@@ -58,8 +58,8 @@
           <h1 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 dark:text-stone-100">
             Nurturing Green Homes with Sustainable Organic Farming
           </h1>
-          <p class="font-tamil text-base font-semibold text-emerald-700 dark:text-emerald-400">
-            பாபு ஆர்கானிக் கார்டன் — இயற்கை வேளாண்மை & தோட்டம்
+          <p class="font-serif text-base font-semibold text-emerald-700 dark:text-emerald-400">
+            Babu Organic Garden — A Farm Sustainability
           </p>
         </div>
 
@@ -104,7 +104,7 @@
       <!-- SECTION 2: SHIPPING & PARCEL POLICY -->
       <div *ngIf="activeSection() === 'shipping'" class="space-y-6 animate-in fade-in duration-200">
         <h2 class="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('shippingPolicy') }}
+          Shipping & Parcel Policy
         </h2>
         <div class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 space-y-4 leading-relaxed">
           <p>
@@ -125,7 +125,7 @@
       <!-- SECTION 3: REFUND & REPLACEMENT POLICY -->
       <div *ngIf="activeSection() === 'refund'" class="space-y-6 animate-in fade-in duration-200">
         <h2 class="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('refundPolicy') }}
+          Refund & Plant Guarantee
         </h2>
         <div class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 space-y-4 leading-relaxed">
           <p>
@@ -146,7 +146,7 @@
       <!-- SECTION 4: PRIVACY POLICY -->
       <div *ngIf="activeSection() === 'privacy'" class="space-y-6 animate-in fade-in duration-200">
         <h2 class="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('privacyPolicy') }}
+          Privacy Policy
         </h2>
         <div class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 space-y-4 leading-relaxed">
           <p>
@@ -161,7 +161,7 @@
       <!-- SECTION 5: TERMS & CONDITIONS -->
       <div *ngIf="activeSection() === 'terms'" class="space-y-6 animate-in fade-in duration-200">
         <h2 class="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('termsConditions') }}
+          Terms & Conditions
         </h2>
         <div class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 space-y-4 leading-relaxed">
           <p>

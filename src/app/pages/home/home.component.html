@@ -33,22 +33,22 @@
           <!-- Trust Badge -->
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-300 text-xs font-bold tracking-wide shadow-xs">
             <span class="animate-pulse">🌱</span>
-            <span>{{ langService.t('heroBadge') }}</span>
+            <span>A FARM SUSTAINABILITY • NURTURING GREEN HOMES</span>
           </div>
 
           <!-- Main Serif Headline -->
           <div class="space-y-1">
             <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#1b4332] dark:text-emerald-400 leading-[1.12]">
-              {{ langService.t('heroTitle') }}
+              Bring Pure Organic Greenery Into Your Home
             </h1>
-            <p *ngIf="!langService.isTamil()" class="font-tamil text-xl sm:text-2xl font-semibold text-emerald-800/80 dark:text-emerald-300/80 pt-1">
-              சென்னையின் பசுமை உங்கள் இல்லத்தில் மலரட்டும்
+            <p class="font-serif text-xl sm:text-2xl font-semibold text-emerald-800/80 dark:text-emerald-300/80 pt-1">
+              Chennai's greenery, delivered to your home
             </p>
           </div>
 
           <!-- Subtitle -->
           <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 max-w-2xl leading-relaxed mx-auto lg:mx-0">
-            {{ langService.t('heroSubtitle') }}
+            Cultivated with sustainable organic farming practices. Healthy acclimatized plants, natural native seeds, UV grow bags & eco-friendly gardening solutions delivered safely.
           </p>
 
           <!-- CTAs -->
@@ -56,7 +56,7 @@
             <a
               routerLink="/shop"
               class="px-7 py-3.5 rounded-2xl bg-[#1b4332] text-white hover:bg-[#2d6a4f] text-sm font-bold shadow-lg shadow-emerald-950/25 hover:shadow-xl transition-all duration-300 flex items-center gap-2 group active:scale-98">
-              <span>{{ langService.t('heroShopBtn') }}</span>
+              <span>Explore Organic Plants</span>
               <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
               </svg>
@@ -66,7 +66,7 @@
               routerLink="/shop"
               [queryParams]="{category: 'growbags'}"
               class="px-6 py-3.5 rounded-2xl bg-white dark:bg-zinc-800/90 border border-stone-300 dark:border-zinc-700 text-stone-800 dark:text-stone-200 hover:border-emerald-600 dark:hover:border-emerald-400 text-sm font-semibold transition-all duration-300 shadow-xs hover:shadow-md">
-              {{ langService.t('heroOffersBtn') }}
+              Starter Garden Kits
             </a>
           </div>
 
@@ -167,18 +167,15 @@
             </div>
 
             <h2 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
-              {{ langService.t('howToOrderTitle') }}
+              How to Order from Our Website
             </h2>
 
             <p class="font-tamil text-xl text-amber-300 font-bold">
-              {{ langService.t('howToOrderTamilHeading') }}
+              How to place an order
             </p>
 
             <p class="text-xs sm:text-sm text-stone-200 leading-relaxed max-w-xl">
-              {{ langService.isTamil()
-                ? 'எங்கள் இணையதளத்தில் உங்களுக்கு பிடித்த செடிகள், விதைகள், குரோ பேக்குகளை தேர்வு செய்து ஆர்டர் செய்வது எப்படி என்பதை எளிய தமிழில் விளக்கும் காணொளி.'
-                : 'Learn how to easily pick healthy plants, customized soil mixes, and track your live parcel delivery from our organic nursery.'
-              }}
+              Learn how to easily pick healthy plants, customized soil mixes, and track your live parcel delivery from our organic nursery.
             </p>
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -217,7 +214,7 @@
                   ▶
                 </div>
                 <div class="mt-3 font-serif font-bold text-lg text-white">
-                  ஆர்டர் செய்வது எப்படி?
+                  How to place an order
                 </div>
                 <div class="text-[11px] text-emerald-200">
                   Click to play 1-minute walkthrough
@@ -237,10 +234,10 @@
 
       <div class="text-center max-w-3xl mx-auto mb-12">
         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('categoriesTitle') }}
+          Discovery Categories
         </h2>
         <p class="text-sm text-stone-600 dark:text-stone-400 mt-2">
-          {{ langService.t('categoriesSub') }}
+          Everything your home garden and organic farm needs
         </p>
       </div>
 
@@ -291,10 +288,10 @@
             <span>🌿</span> <span>NURSERY FRESH</span>
           </div>
           <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 dark:text-stone-100">
-            {{ langService.t('latestArrivals') }}
+            New Botanical Arrivals
           </h2>
           <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-            {{ langService.t('latestArrivalsSub') }}
+            Fresh from our farm beds this week
           </p>
         </div>
 
@@ -348,7 +345,7 @@
         <a
           routerLink="/shop"
           class="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-stone-100 dark:bg-zinc-800 hover:bg-[#1b4332] hover:text-white dark:hover:bg-emerald-600 font-bold text-xs sm:text-sm text-stone-800 dark:text-stone-200 transition-all shadow-xs hover:shadow-md">
-          <span>{{ langService.isTamil() ? 'அனைத்து செடிகளையும் பார்க்க' : 'View Full Nursery Catalog' }} (120+ Items)</span>
+          <span>View Full Nursery Catalog (120+ Items)</span>
           <span>→</span>
         </a>
       </div>
@@ -367,11 +364,11 @@
           </div>
 
           <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 dark:text-stone-100">
-            {{ langService.t('giftPromoTitle') }}
+            Return Gifts for Special Occasions
           </h2>
 
           <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
-            {{ langService.t('giftPromoSub') }}
+            Sustainable live green gifts for Weddings, Housewarmings & Celebrations. Handcrafted terracotta pots with custom greeting tags from ₹65.
           </p>
 
           <ul class="text-xs text-stone-600 dark:text-stone-300 space-y-1.5 pt-1">
@@ -394,7 +391,7 @@
               type="button"
               (click)="openGiftModal()"
               class="px-6 py-3 rounded-xl bg-[#b85d38] text-white hover:bg-[#a34e2c] text-xs font-bold transition shadow-md">
-              {{ langService.t('giftPromoBtn') }}
+              Inquire Bulk Gifting
             </button>
 
             <a
@@ -429,10 +426,10 @@
 
       <div class="text-center max-w-2xl mx-auto mb-10">
         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('gardenDecorTitle') }}
+          Garden Decor & Soil Starter Bundles
         </h2>
         <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-2">
-          {{ langService.t('gardenDecorSub') }}
+          Priced right to get your balcony or terrace garden blooming today
         </p>
       </div>
 
@@ -484,7 +481,7 @@
             15,000+
           </div>
           <div class="text-xs sm:text-sm text-stone-200">
-            {{ langService.t('statDelivered') }}
+            Organic Plants Delivered
           </div>
         </div>
 
@@ -493,7 +490,7 @@
             4,500+
           </div>
           <div class="text-xs sm:text-sm text-stone-200">
-            {{ langService.t('statGardeners') }}
+            Happy Plant Parents
           </div>
         </div>
 
@@ -502,7 +499,7 @@
             120+
           </div>
           <div class="text-xs sm:text-sm text-stone-200">
-            {{ langService.t('statVarieties') }}
+            Botanical Varieties
           </div>
         </div>
 
@@ -511,7 +508,7 @@
             100%
           </div>
           <div class="text-xs sm:text-sm text-stone-200">
-            {{ langService.t('statGuarantee') }}
+            Live Arrival Safe Guarantee
           </div>
         </div>
 
@@ -525,10 +522,10 @@
 
       <div class="text-center max-w-2xl mx-auto mb-12">
         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('howItWorksTitle') }}
+          Here's How It Works
         </h2>
         <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-2">
-          {{ langService.t('howItWorksSub') }}
+          From our sustainable organic farm to your home in 4 simple steps
         </p>
       </div>
 
@@ -544,10 +541,10 @@
             STEP 01
           </span>
           <h3 class="font-bold text-base text-stone-900 dark:text-stone-100">
-            {{ langService.t('step1Title') }}
+            Select Your Plants
           </h3>
           <p class="text-xs text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
-            {{ langService.t('step1Desc') }}
+            Nurtured organically with natural neem and seaweed tonics.
           </p>
         </div>
 
@@ -560,10 +557,10 @@
             STEP 02
           </span>
           <h3 class="font-bold text-base text-stone-900 dark:text-stone-100">
-            {{ langService.t('step2Title') }}
+            Pair Soil & Pots
           </h3>
           <p class="text-xs text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
-            {{ langService.t('step2Desc') }}
+            Aerated cocopeat mixes & UV grow bags formulated for regional weather.
           </p>
         </div>
 
@@ -576,10 +573,10 @@
             STEP 03
           </span>
           <h3 class="font-bold text-base text-stone-900 dark:text-stone-100">
-            {{ langService.t('step3Title') }}
+            Safe Eco-Parcel Packing
           </h3>
           <p class="text-xs text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
-            {{ langService.t('step3Desc') }}
+            Root-moistened parcels with ventilated shockproof protective cases.
           </p>
         </div>
 
@@ -592,10 +589,10 @@
             STEP 04
           </span>
           <h3 class="font-bold text-base text-stone-900 dark:text-stone-100">
-            {{ langService.t('step4Title') }}
+            Thrive Together
           </h3>
           <p class="text-xs text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
-            {{ langService.t('step4Desc') }}
+            Free lifetime organic plant parenting guidance in Tamil and English.
           </p>
         </div>
 
@@ -610,10 +607,10 @@
 
       <div class="text-center max-w-2xl mx-auto mb-12">
         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('reviewsTitle') }}
+          Loved by 4,500+ Organic Gardeners
         </h2>
         <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-2">
-          {{ langService.t('reviewsSub') }}
+          Authentic feedback from plant parents across Chennai & Tamil Nadu
         </p>
       </div>
 
@@ -627,7 +624,7 @@
               <span class="text-[11px] text-stone-400">{{ rev.date }}</span>
             </div>
             <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed italic">
-              "{{ langService.isTamil() ? rev.tamilComment : rev.comment }}"
+              "{{ rev.comment }}"
             </p>
           </div>
 
@@ -659,10 +656,10 @@
           </div>
           <div>
             <h3 class="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">
-              {{ langService.t('findStoreTitle') }}
+              Visit Babu Organic Garden & Farm
             </h3>
             <p class="text-xs text-stone-600 dark:text-stone-300 mt-1 max-w-lg">
-              {{ langService.t('findStoreSub') }}
+              Explore our shaded organic plant beds and farm nursery. Open every day 8:00 AM - 8:30 PM.
             </p>
           </div>
         </div>
@@ -671,7 +668,7 @@
           <a
             routerLink="/contact"
             class="px-5 py-3 rounded-xl bg-[#1b4332] text-white hover:bg-[#2d6a4f] text-xs font-bold transition shadow-md">
-            {{ langService.t('getDirections') }}
+            Get Location Directions
           </a>
           <a
             routerLink="/contact"
@@ -701,10 +698,10 @@
     <div class="flex items-center justify-between pb-4 border-b border-stone-200 dark:border-zinc-800">
       <div>
         <h3 class="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('howToOrderTitle') }}
+          How to Order from Our Website
         </h3>
         <p class="text-xs text-emerald-700 dark:text-emerald-400 font-tamil font-bold">
-          {{ langService.t('howToOrderTamilHeading') }}
+          How to place an order
         </p>
       </div>
       <button (click)="closeVideoModal()" class="p-2 text-stone-400 hover:text-stone-600 rounded-full">
@@ -756,7 +753,7 @@
     <div class="flex items-center justify-between pb-4 border-b border-stone-200 dark:border-zinc-800">
       <div>
         <h3 class="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
-          {{ langService.t('giftPromoTitle') }}
+          Return Gifts for Special Occasions
         </h3>
         <p class="text-xs text-emerald-700 dark:text-emerald-400">
           Bulk eco-gifting for weddings, housewarmings & corporate events

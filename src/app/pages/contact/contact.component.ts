@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-contact',
@@ -10,7 +9,6 @@ import { LanguageService } from '../../services/language.service';
   templateUrl: './contact.component.html'
 })
 export class ContactComponent {
-  langService = inject(LanguageService);
 
   name = signal<string>('');
   mobile = signal<string>('');

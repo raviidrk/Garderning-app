@@ -2,7 +2,6 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ProductService } from '../../services/product.service';
-import { LanguageService } from '../../services/language.service';
 import { CartService } from '../../services/cart.service';
 import { Product } from '../../models/product.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
@@ -16,7 +15,6 @@ import { QuickViewModalComponent } from '../../components/quick-view-modal/quick
 })
 export class HomeComponent {
   productService = inject(ProductService);
-  langService = inject(LanguageService);
   cartService = inject(CartService);
 
   activeTab = signal<'all' | 'indoor' | 'flowering' | 'terrace'>('all');

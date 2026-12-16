@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { OrderService } from '../../services/order.service';
-import { LanguageService } from '../../services/language.service';
 import { Order } from '../../models/order.model';
 
 @Component({
@@ -14,7 +13,6 @@ import { Order } from '../../models/order.model';
 })
 export class OrdersComponent implements OnInit {
   orderService = inject(OrderService);
-  langService = inject(LanguageService);
   route = inject(ActivatedRoute);
 
   orderIdInput = signal<string>('BOG-2026-8841');

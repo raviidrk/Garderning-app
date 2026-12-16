@@ -1,20 +1,20 @@
 <!-- Top Announcement Bar -->
-<div class="bg-gradient-to-r from-[#12261b] via-[#1b4332] to-[#2d6a4f] text-white text-[11px] sm:text-xs md:text-sm py-2 px-3 sm:px-4 transition-colors">
-  <div class="max-w-7xl mx-auto flex items-center justify-between">
-    <div class="flex items-center gap-1.5 sm:gap-2 overflow-hidden w-full md:w-auto">
-      <span class="inline-flex shrink-0 items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] sm:text-xs font-bold animate-pulse">🌿</span>
-      <span class="font-medium tracking-wide truncate">
+<div class="announcement-bar">
+  <div class="announcement-inner">
+    <div class="announcement-message">
+      <span class="announcement-symbol">🌿</span>
+      <span class="announcement-text">
         🌿 Live Plant Parcel Delivery Across Tamil Nadu | Free Delivery on ₹499+
       </span>
     </div>
-    <div class="hidden md:flex items-center gap-4 text-xs text-emerald-200 shrink-0">
-      <span class="flex items-center gap-1.5 font-medium">
+    <div class="announcement-details">
+      <span class="announcement-detail">
         <span>🌱</span>
         <span>A Farm Sustainability</span>
       </span>
-      <span class="text-emerald-700">|</span>
-      <span class="flex items-center gap-1">
-        <svg class="w-3.5 h-3.5 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
+      <span class="announcement-divider">|</span>
+      <span class="announcement-detail">
+        <svg class="location-icon" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
         </svg>
         <span>Chennai & All TN Districts</span>
@@ -24,101 +24,94 @@
 </div>
 
 <!-- Main Sticky Header -->
-<header class="sticky top-0 z-40 glass-header border-b border-stone-200/80  transition-all duration-200">
-  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
-
+<header class="site-header">
+  <div class="header-container">
+    <div class="header-row">
       <!-- Logo & Brand with User Uploaded Logo Image -->
-      <a routerLink="/" class="flex items-center gap-1.5 xs:gap-2 sm:gap-3 group shrink min-w-0">
-        <div class="relative w-8 h-8 xs:w-9 xs:h-9 sm:w-12 sm:h-12 rounded-full overflow-hidden p-0.5 bg-stone-100  border-2 border-emerald-600/60 shadow-md group-hover:scale-105 transition-transform duration-300 shrink-0">
+      <a routerLink="/" class="brand-link">
+        <div class="brand-logo-wrap">
           <img
             src="images/logo.jpg"
             alt="Babu Organic Garden Logo"
-            class="w-full h-full object-cover rounded-full">
-          <span class="absolute bottom-0 right-0 flex h-2 w-2 sm:h-3 sm:w-3">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 sm:h-3 sm:w-3 bg-emerald-500"></span>
+            class="brand-logo">
+          <span class="brand-online-indicator">
+            <span class="brand-online-ping"></span>
+            <span class="brand-online-dot"></span>
           </span>
         </div>
-        <div class="flex flex-col min-w-0">
-          <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap">
-            <span class="font-serif text-sm xs:text-base sm:text-xl md:text-2xl font-bold tracking-tight text-[#1b4332]  leading-tight whitespace-nowrap">
-              BABU ORGANIC
-            </span>
-            <span class="hidden xs:inline-block text-[8px] sm:text-[10px] font-semibold text-[#b85d38]  uppercase tracking-widest bg-amber-50  px-1 sm:px-1.5 py-0.2 sm:py-0.5 rounded border border-amber-200/60 ">
-              GARDEN
-            </span>
+        <div class="brand-copy">
+          <div class="brand-name-row">
+            <span class="brand-name">BABU ORGANIC</span>
+            <span class="brand-garden">GARDEN</span>
           </div>
-          <span class="text-[8px] xs:text-[9px] sm:text-[11px] text-stone-500  font-medium tracking-wide truncate max-w-[120px] xs:max-w-[170px] sm:max-w-none">
-            A Farm Sustainability
-          </span>
+          <span class="brand-tagline">A Farm Sustainability</span>
         </div>
       </a>
 
       <!-- Desktop Navigation Links -->
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-stone-700 ">
-        <a routerLink="/" routerLinkActive="text-[#1b4332]  font-bold" [routerLinkActiveOptions]="{exact: true}" class="hover:text-[#1b4332]  transition py-1 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 hover:after:w-full after:h-0.5 after:bg-[#1b4332]  after:transition-all">
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link">
           Home
         </a>
 
         <!-- Shop Dropdown Trigger -->
-        <div class="relative group" (mouseenter)="isShopDropdownOpen.set(true)" (mouseleave)="isShopDropdownOpen.set(false)">
-          <a routerLink="/shop" routerLinkActive="text-[#1b4332]  font-bold" class="flex items-center gap-1 hover:text-[#1b4332]  transition py-1">
+        <div
+          class="shop-dropdown-host"
+          (mouseenter)="isShopDropdownOpen.set(true)"
+          (mouseleave)="isShopDropdownOpen.set(false)">
+          <a routerLink="/shop" routerLinkActive="active" class="nav-link shop-trigger">
             <span>Shop Catalog</span>
-            <svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="shop-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
             </svg>
           </a>
 
-          <!-- Mega Shop Dropdown -->
-          <div *ngIf="isShopDropdownOpen()" class="absolute left-0 top-full pt-2 w-72 z-50 animate-in fade-in zoom-in-95 duration-150">
-            <div class="bg-white  border border-stone-200  rounded-2xl shadow-xl p-3 flex flex-col gap-1 text-xs">
-              <a routerLink="/shop" (click)="isShopDropdownOpen.set(false)" class="flex items-center gap-2 p-2 rounded-xl hover:bg-emerald-50  text-stone-800  font-medium transition">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>All Organic Catalog</span>
-              </a>
-              <a routerLink="/shop" [queryParams]="{category: 'plants'}" (click)="isShopDropdownOpen.set(false)" class="flex items-center gap-2 p-2 rounded-xl hover:bg-emerald-50  text-stone-800  font-medium transition">
-                <span class="w-2 h-2 rounded-full bg-green-500"></span>
-                <span>Live Plants & Air Purifiers</span>
-              </a>
-              <a routerLink="/shop" [queryParams]="{category: 'growbags'}" (click)="isShopDropdownOpen.set(false)" class="flex items-center gap-2 p-2 rounded-xl hover:bg-emerald-50  text-stone-800  font-medium transition">
-                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                <span>Heavy UV Grow Bags</span>
-              </a>
-              <a routerLink="/shop" [queryParams]="{category: 'soil'}" (click)="isShopDropdownOpen.set(false)" class="flex items-center gap-2 p-2 rounded-xl hover:bg-emerald-50  text-stone-800  font-medium transition">
-                <span class="w-2 h-2 rounded-full bg-amber-600"></span>
-                <span>Organic Soil & Vermicompost</span>
-              </a>
-              <a routerLink="/shop" [queryParams]="{category: 'stands'}" (click)="isShopDropdownOpen.set(false)" class="flex items-center gap-2 p-2 rounded-xl hover:bg-emerald-50  text-stone-800  font-medium transition">
-                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                <span>Heavy Iron Plant Stands</span>
-              </a>
-              <a routerLink="/shop" [queryParams]="{category: 'gifts'}" (click)="isShopDropdownOpen.set(false)" class="flex items-center gap-2 p-2 rounded-xl hover:bg-emerald-50  text-stone-800  font-medium transition">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                <span>Eco-Friendly Return Gifts</span>
-              </a>
+          @if (isShopDropdownOpen()) {
+            <!-- Mega Shop Dropdown -->
+            <div class="shop-dropdown-positioner">
+              <div class="shop-dropdown">
+                <a routerLink="/shop" (click)="isShopDropdownOpen.set(false)" class="shop-dropdown-item">
+                  <span class="dropdown-dot dot-emerald"></span>
+                  <span>All Organic Catalog</span>
+                </a>
+                <a routerLink="/shop" [queryParams]="{category: 'plants'}" (click)="isShopDropdownOpen.set(false)" class="shop-dropdown-item">
+                  <span class="dropdown-dot dot-green"></span>
+                  <span>Live Plants & Air Purifiers</span>
+                </a>
+                <a routerLink="/shop" [queryParams]="{category: 'growbags'}" (click)="isShopDropdownOpen.set(false)" class="shop-dropdown-item">
+                  <span class="dropdown-dot dot-teal"></span>
+                  <span>Heavy UV Grow Bags</span>
+                </a>
+                <a routerLink="/shop" [queryParams]="{category: 'soil'}" (click)="isShopDropdownOpen.set(false)" class="shop-dropdown-item">
+                  <span class="dropdown-dot dot-amber"></span>
+                  <span>Organic Soil & Vermicompost</span>
+                </a>
+                <a routerLink="/shop" [queryParams]="{category: 'stands'}" (click)="isShopDropdownOpen.set(false)" class="shop-dropdown-item">
+                  <span class="dropdown-dot dot-sky"></span>
+                  <span>Heavy Iron Plant Stands</span>
+                </a>
+                <a routerLink="/shop" [queryParams]="{category: 'gifts'}" (click)="isShopDropdownOpen.set(false)" class="shop-dropdown-item">
+                  <span class="dropdown-dot dot-rose"></span>
+                  <span>Eco-Friendly Return Gifts</span>
+                </a>
+              </div>
             </div>
-          </div>
+          }
         </div>
 
-        <a routerLink="/orders" routerLinkActive="text-[#1b4332]  font-bold" class="hover:text-[#1b4332]  transition py-1">
-          My Orders
-        </a>
-
-        <a routerLink="/about" routerLinkActive="text-[#1b4332]  font-bold" class="hover:text-[#1b4332]  transition py-1">
-          About Us
-        </a>
-
-        <a routerLink="/contact" routerLinkActive="text-[#1b4332]  font-bold" class="hover:text-[#1b4332]  transition py-1">
-          Contact Us
-        </a>
+        <a routerLink="/orders" routerLinkActive="active" class="nav-link">My Orders</a>
+        <a routerLink="/about" routerLinkActive="active" class="nav-link">About Us</a>
+        <a routerLink="/contact" routerLinkActive="active" class="nav-link">Contact Us</a>
       </nav>
- 
-      <!-- Commented out the search bar for now, can be enabled later if needed 
-      # Search Bar in the landing page
 
-      <div class="relative hidden sm:block flex-1 max-w-xs xl:max-w-md">
-        <div class="relative">
+      <!-- Commented out the search bar for now, can be enabled later if needed
+      # Search Bar in the landing page
+      <div class="header-search">
+        <div class="header-search-field">
           <input
             type="text"
             placeholder="Search plants, seeds, grow bags, vermicompost..."
@@ -126,34 +119,29 @@
             (ngModelChange)="searchQuery.set($event)"
             (focus)="isSearchFocused.set(true)"
             (keydown.enter)="onSearchSubmit()"
-            class="w-full pl-10 pr-4 py-2 text-xs md:text-sm rounded-full bg-stone-100  border border-stone-200  focus:outline-hidden focus:border-emerald-600  focus:bg-white  transition-all text-stone-900  placeholder-stone-400"
-          >
-          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            class="header-search-input">
+          <div class="header-search-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
           </div>
         </div>
 
         # Live Search Dropdown (While searching its shows dropdown with results)
-        <div *ngIf="isSearchFocused() && searchResults().length > 0" class="absolute left-0 right-0 top-full mt-2 bg-white  border border-stone-200  rounded-2xl shadow-xl overflow-hidden z-50">
-          <div class="p-2 border-b border-stone-100  text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
-            Matching Organic Plants & Supplies
-          </div>
-          <div class="max-h-64 overflow-y-auto divide-y divide-stone-100 ">
-            <div *ngFor="let item of searchResults()" (click)="onSelectSearchResult(item.id)" class="p-2.5 flex items-center gap-3 hover:bg-emerald-50  cursor-pointer transition">
-              <img [src]="item.image" [alt]="item.name" class="w-10 h-10 object-cover rounded-lg bg-stone-100 shrink-0">
-              <div class="flex-1 min-w-0">
-                <div class="text-xs font-semibold text-stone-900  truncate">{{ item.name }}</div>
-                <div class="text-[11px] text-emerald-700  font-tamil truncate">{{ item.tamilName }}</div>
+        <div *ngIf="isSearchFocused() && searchResults().length > 0" class="header-search-results">
+          <div class="header-search-results-title">Matching Organic Plants & Supplies</div>
+          <div class="header-search-result-list">
+            <div *ngFor="let item of searchResults()" (click)="onSelectSearchResult(item.id)" class="header-search-result">
+              <img [src]="item.image" [alt]="item.name" class="header-search-result-image">
+              <div class="header-search-result-details">
+                <div class="header-search-result-name">{{ item.name }}</div>
+                <div class="header-search-result-tamil">{{ item.tamilName }}</div>
               </div>
-              <div class="text-xs font-bold text-stone-800 ">
-                ₹{{ item.price }}
-              </div>
+              <div class="header-search-result-price">₹{{ item.price }}</div>
             </div>
           </div>
-          <div class="p-2 bg-stone-50  text-center">
-            <button (click)="onSearchSubmit()" class="text-xs text-emerald-700  font-semibold hover:underline">
+          <div class="header-search-results-footer">
+            <button (click)="onSearchSubmit()">
               View all results for "{{ searchQuery() }}"
             </button>
           </div>
@@ -161,87 +149,76 @@
       </div> -->
 
       <!-- Action Buttons: Cart, Mobile Menu -->
-      <div class="flex items-center gap-1 xs:gap-1.5 sm:gap-2 md:gap-3 shrink-0">
+      <div class="header-actions">
         <!-- Cart Button -->
         <button
           type="button"
           (click)="cartService.toggleCart()"
-          class="relative flex items-center gap-1 sm:gap-2 px-2 py-1.5 xs:px-2.5 xs:py-1.5 sm:px-3 sm:py-2 rounded-full bg-[#1b4332] text-white hover:bg-[#2d6a4f] transition shadow-md shadow-emerald-950/20 active:scale-95 shrink-0"
+          class="cart-button"
           title="View Shopping Cart">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="cart-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
           </svg>
-          <span class="font-bold text-xs hidden sm:inline">
-            ₹{{ cartService.total() }}
-          </span>
-          <span class="bg-emerald-400 text-[#12261b] text-[10px] sm:text-[11px] font-extrabold w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center">
-            {{ cartService.totalCount() }}
-          </span>
+          <span class="cart-total">₹{{ cartService.total() }}</span>
+          <span class="cart-count">{{ cartService.totalCount() }}</span>
         </button>
 
         <!-- Mobile Menu Hamburger Button -->
         <button
           type="button"
           (click)="toggleMobileMenu()"
-          class="p-1 xs:p-1.5 sm:p-2 lg:hidden rounded-xl text-stone-700  hover:bg-stone-100  transition shrink-0"
-          aria-label="Toggle navigation menu">
-          <svg *ngIf="!isMobileMenuOpen()" class="w-5 h-5 xs:w-6 xs:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
-          <svg *ngIf="isMobileMenuOpen()" class="w-5 h-5 xs:w-6 xs:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
+          class="mobile-menu-button"
+          aria-label="Toggle navigation menu"
+          [attr.aria-expanded]="isMobileMenuOpen()">
+          @if (!isMobileMenuOpen()) {
+            <svg class="menu-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          } @else {
+            <svg class="menu-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          }
         </button>
-
       </div>
     </div>
   </div>
 
   <!-- Mobile Drawer Menu -->
-  <div *ngIf="isMobileMenuOpen()" class="lg:hidden bg-white/95  border-b border-stone-200  px-4 pt-2 pb-6 space-y-3 backdrop-blur-md">
-    <!-- Mobile Search -->
-    <!--
-    <div class="relative pt-2">
-      <input
-        type="text"
-        placeholder="Search plants, seeds, grow bags, vermicompost..."
-        [ngModel]="searchQuery()"
-        (ngModelChange)="searchQuery.set($event)"
-        (keydown.enter)="onSearchSubmit(); closeMobileMenu()"
-        class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-stone-100  border border-stone-200  focus:outline-hidden text-stone-900 "
-      >
-      <div class="absolute inset-y-0 left-0 pl-3.5 pt-2 flex items-center pointer-events-none text-stone-400">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
+  @if (isMobileMenuOpen()) {
+    <div class="mobile-drawer">
+      <!-- Mobile Search -->
+      <!--
+      <div class="mobile-search">
+        <input
+          type="text"
+          placeholder="Search plants, seeds, grow bags, vermicompost..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          (keydown.enter)="onSearchSubmit(); closeMobileMenu()"
+          class="mobile-search-input">
+        <div class="mobile-search-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+      </div>
+      -->
+      <nav class="mobile-nav-links" aria-label="Mobile navigation">
+        <a routerLink="/" (click)="closeMobileMenu()" class="mobile-nav-link">Home</a>
+        <a routerLink="/shop" (click)="closeMobileMenu()" class="mobile-nav-link">Shop Catalog</a>
+        <a routerLink="/orders" (click)="closeMobileMenu()" class="mobile-nav-link">My Orders</a>
+        <a routerLink="/about" (click)="closeMobileMenu()" class="mobile-nav-link">About Us</a>
+        <a routerLink="/contact" (click)="closeMobileMenu()" class="mobile-nav-link">Contact Us</a>
+      </nav>
+
+      <div class="mobile-drawer-footer">
+        <div class="store-open-status">
+          <span class="store-open-dot"></span>
+          <span>Babu Organic Garden: Open 8am - 8:30pm</span>
+        </div>
+        <span class="store-tagline">A Farm Sustainability</span>
       </div>
     </div>
-    -->
-
-    <div class="flex flex-col space-y-2 pt-2 text-base font-semibold text-stone-800 ">
-      <a routerLink="/" (click)="closeMobileMenu()" class="p-2 rounded-lg hover:bg-emerald-50 ">
-        Home
-      </a>
-      <a routerLink="/shop" (click)="closeMobileMenu()" class="p-2 rounded-lg hover:bg-emerald-50 ">
-        Shop Catalog
-      </a>
-      <a routerLink="/orders" (click)="closeMobileMenu()" class="p-2 rounded-lg hover:bg-emerald-50 ">
-        My Orders
-      </a>
-      <a routerLink="/about" (click)="closeMobileMenu()" class="p-2 rounded-lg hover:bg-emerald-50 ">
-        About Us
-      </a>
-      <a routerLink="/contact" (click)="closeMobileMenu()" class="p-2 rounded-lg hover:bg-emerald-50 ">
-        Contact Us
-      </a>
-    </div>
-
-    <div class="pt-3 border-t border-stone-200  flex items-center justify-between text-xs text-stone-500">
-      <div class="flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span>Babu Organic Garden: Open 8am - 8:30pm</span>
-      </div>
-      <span class="text-emerald-700  font-bold">A Farm Sustainability</span>
-    </div>
-  </div>
+  }
 </header>

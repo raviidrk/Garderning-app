@@ -3,13 +3,13 @@
   <div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" (click)="close.emit()"></div>
 
   <!-- Modal Dialog -->
-  <div class="relative bg-white dark:bg-zinc-900 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-stone-200 dark:border-zinc-800 animate-in zoom-in-95 duration-200 z-10">
+  <div class="relative bg-white  rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-stone-200  animate-in zoom-in-95 duration-200 z-10">
 
     <!-- Close X Button -->
     <button
       type="button"
       (click)="close.emit()"
-      class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-stone-300 flex items-center justify-center hover:bg-stone-200 dark:hover:bg-zinc-700 transition">
+      class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-stone-100  text-stone-600  flex items-center justify-center hover:bg-stone-200  transition">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
       </svg>
@@ -17,7 +17,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2">
       <!-- Left: High-Res Image & Nursery Seal -->
-      <div class="relative bg-stone-50 dark:bg-zinc-800/40 p-6 flex items-center justify-center">
+      <div class="relative bg-stone-50  p-6 flex items-center justify-center">
         <img
           [src]="product.image"
           [alt]="product.name"
@@ -35,7 +35,7 @@
         <div>
           <!-- Category & Rating -->
           <div class="flex items-center justify-between text-xs mb-1">
-            <span class="font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+            <span class="font-bold text-emerald-700  uppercase tracking-wider">
               {{ product.categoryLabel }}
             </span>
             <div class="flex items-center gap-1 text-amber-500 font-bold">
@@ -45,52 +45,52 @@
             </div>
           </div>
 
-          <h2 class="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">
+          <h2 class="font-serif text-2xl font-bold text-stone-900 ">
             {{ product.name }}
           </h2>
-          <p class="text-sm font-semibold text-emerald-800 dark:text-emerald-300 font-tamil mt-0.5">
+          <p class="text-sm font-semibold text-emerald-800  font-tamil mt-0.5">
             {{ product.tamilName }}
           </p>
 
           <!-- Price & Discount -->
           <div class="flex items-baseline gap-3 mt-3">
-            <span class="font-serif text-2xl font-bold text-[#1b4332] dark:text-emerald-400">
+            <span class="font-serif text-2xl font-bold text-[#1b4332] ">
               ₹{{ product.price }}
             </span>
             <span *ngIf="product.originalPrice > product.price" class="text-sm text-stone-400 line-through">
               ₹{{ product.originalPrice }}
             </span>
-            <span *ngIf="product.discountPercent > 0" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md">
+            <span *ngIf="product.discountPercent > 0" class="text-xs font-bold text-emerald-700  bg-emerald-100  px-2 py-0.5 rounded-md">
               {{ product.discountPercent }}% OFF
             </span>
           </div>
 
           <!-- Description -->
-          <p class="text-xs text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">
+          <p class="text-xs text-stone-600  mt-3 leading-relaxed">
             {{ product.description }}
           </p>
 
           <!-- Care Grid (If plant) -->
-          <div *ngIf="product.careInfo" class="mt-4 p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200 dark:border-zinc-700/60 grid grid-cols-2 gap-2.5 text-[11px]">
+          <div *ngIf="product.careInfo" class="mt-4 p-3 rounded-2xl bg-stone-50  border border-stone-200  grid grid-cols-2 gap-2.5 text-[11px]">
             <div class="flex items-center gap-2">
               <span class="text-base">☀️</span>
               <div>
                 <div class="text-stone-400 font-medium">Light</div>
-                <div class="font-semibold text-stone-800 dark:text-stone-200">{{ product.careInfo.light }}</div>
+                <div class="font-semibold text-stone-800 ">{{ product.careInfo.light }}</div>
               </div>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-base">💧</span>
               <div>
                 <div class="text-stone-400 font-medium">Watering</div>
-                <div class="font-semibold text-stone-800 dark:text-stone-200">{{ product.careInfo.water }}</div>
+                <div class="font-semibold text-stone-800 ">{{ product.careInfo.water }}</div>
               </div>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-base">🐾</span>
               <div>
                 <div class="text-stone-400 font-medium">Pet Safe</div>
-                <div class="font-semibold text-stone-800 dark:text-stone-200">
+                <div class="font-semibold text-stone-800 ">
                   {{ product.careInfo.petSafe ? '100% Non-Toxic' : 'Keep Away From Pets' }}
                 </div>
               </div>
@@ -99,14 +99,14 @@
               <span class="text-base">🏡</span>
               <div>
                 <div class="text-stone-400 font-medium">Best For</div>
-                <div class="font-semibold text-stone-800 dark:text-stone-200">{{ product.careInfo.placement }}</div>
+                <div class="font-semibold text-stone-800 ">{{ product.careInfo.placement }}</div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Controls & Add to Cart -->
-        <div class="space-y-3 pt-3 border-t border-stone-200 dark:border-zinc-800">
+        <div class="space-y-3 pt-3 border-t border-stone-200 ">
           <div class="flex gap-3">
             <!-- Pack dropdown -->
             <div class="flex-1">
@@ -114,7 +114,7 @@
               <select
                 [ngModel]="selectedPack()"
                 (ngModelChange)="selectedPack.set($event)"
-                class="w-full text-xs py-2 px-3 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-800 dark:text-stone-200 focus:outline-hidden">
+                class="w-full text-xs py-2 px-3 rounded-xl border border-stone-200  bg-stone-50  text-stone-800  focus:outline-hidden">
                 <option *ngFor="let pack of product.packOptions" [value]="pack">{{ pack }}</option>
               </select>
             </div>
@@ -122,20 +122,20 @@
             <!-- Quantity -->
             <div class="w-28">
               <label class="block text-[11px] font-semibold text-stone-500 mb-1">Quantity</label>
-              <div class="flex items-center border border-stone-200 dark:border-zinc-700 rounded-xl bg-stone-50 dark:bg-zinc-800 overflow-hidden">
+              <div class="flex items-center border border-stone-200  rounded-xl bg-stone-50  overflow-hidden">
                 <button
                   type="button"
                   (click)="decrementQty()"
-                  class="w-8 h-8 flex items-center justify-center text-stone-600 dark:text-stone-300 font-bold hover:bg-stone-200 dark:hover:bg-zinc-700">
+                  class="w-8 h-8 flex items-center justify-center text-stone-600  font-bold hover:bg-stone-200 ">
                   -
                 </button>
-                <span class="flex-1 text-center text-xs font-bold text-stone-800 dark:text-stone-200">
+                <span class="flex-1 text-center text-xs font-bold text-stone-800 ">
                   {{ quantity() }}
                 </span>
                 <button
                   type="button"
                   (click)="incrementQty()"
-                  class="w-8 h-8 flex items-center justify-center text-stone-600 dark:text-stone-300 font-bold hover:bg-stone-200 dark:hover:bg-zinc-700">
+                  class="w-8 h-8 flex items-center justify-center text-stone-600  font-bold hover:bg-stone-200 ">
                   +
                 </button>
               </div>

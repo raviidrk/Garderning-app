@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../services/product.service';
-import { WishlistService } from '../../services/wishlist.service';
 import { Product, PlantLight, PlantPlacement } from '../../models/product.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { QuickViewModalComponent } from '../../components/quick-view-modal/quick-view-modal.component';
@@ -16,7 +15,6 @@ import { QuickViewModalComponent } from '../../components/quick-view-modal/quick
 })
 export class ShopComponent implements OnInit {
   productService = inject(ProductService);
-  wishlistService = inject(WishlistService);
   route = inject(ActivatedRoute);
 
   // Filter signals
@@ -28,7 +26,6 @@ export class ShopComponent implements OnInit {
   maxPrice = signal<number>(1000);
   sortBy = signal<'featured' | 'price-asc' | 'price-desc' | 'rating'>('featured');
   searchQuery = signal<string>('');
-  isWishlistOnly = signal<boolean>(false);
 
   isMobileFiltersOpen = signal<boolean>(false);
   selectedQuickViewProduct = signal<Product | null>(null);
@@ -40,9 +37,6 @@ export class ShopComponent implements OnInit {
       }
       if (params['q']) {
         this.searchQuery.set(params['q']);
-      }
-      if (params['filter'] === 'wishlist') {
-        this.isWishlistOnly.set(true);
       }
       if (params['product']) {
         const prod = this.productService.getProductById(params['product']);
@@ -65,12 +59,6 @@ export class ShopComponent implements OnInit {
         p.description.toLowerCase().includes(q) ||
         p.categoryLabel.toLowerCase().includes(q)
       );
-    }
-
-    // Wishlist only
-    if (this.isWishlistOnly()) {
-      const wishlisted = this.wishlistService.wishlistIds();
-      list = list.filter(p => wishlisted.includes(p.id));
     }
 
     // Category
@@ -126,7 +114,6 @@ export class ShopComponent implements OnInit {
     if (this.isInStockOnly()) count++;
     if (this.maxPrice() < 1000) count++;
     if (this.searchQuery().trim()) count++;
-    if (this.isWishlistOnly()) count++;
     return count;
   });
 
@@ -138,7 +125,6 @@ export class ShopComponent implements OnInit {
     this.isInStockOnly.set(false);
     this.maxPrice.set(1000);
     this.searchQuery.set('');
-    this.isWishlistOnly.set(false);
     this.sortBy.set('featured');
   }
 

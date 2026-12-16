@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product } from '../../models/product.model';
 import { CartService } from '../../services/cart.service';
-import { WishlistService } from '../../services/wishlist.service';
 
 @Component({
   selector: 'app-quick-view-modal',
@@ -16,8 +15,6 @@ export class QuickViewModalComponent {
   @Output() close = new EventEmitter<void>();
 
   cartService = inject(CartService);
-  wishlistService = inject(WishlistService);
-
   selectedPack = signal<string>('Pack of 1');
   quantity = signal<number>(1);
   isAddedAnimation = signal<boolean>(false);

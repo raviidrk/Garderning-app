@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product } from '../../models/product.model';
 import { CartService } from '../../services/cart.service';
-import { WishlistService } from '../../services/wishlist.service';
 
 @Component({
   selector: 'app-product-card',
@@ -16,7 +15,6 @@ export class ProductCardComponent {
   @Output() quickView = new EventEmitter<Product>();
 
   cartService = inject(CartService);
-  wishlistService = inject(WishlistService);
 
   selectedPack = signal<string>('Pack of 1');
   isAddedAnimation = signal<boolean>(false);
@@ -34,11 +32,6 @@ export class ProductCardComponent {
     setTimeout(() => {
       this.isAddedAnimation.set(false);
     }, 1500);
-  }
-
-  onToggleWishlist(event: Event): void {
-    event.stopPropagation();
-    this.wishlistService.toggleWishlist(this.product.id);
   }
 
   onQuickViewClick(event: Event): void {

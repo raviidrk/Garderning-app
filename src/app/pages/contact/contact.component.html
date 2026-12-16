@@ -1,15 +1,15 @@
-<div class="bg-[#fbf9f4] dark:bg-[#0c1812] min-h-screen py-10 transition-colors">
+<div class="bg-[#fbf9f4]  min-h-screen py-10 transition-colors">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 
     <!-- Hero Header -->
     <div class="text-center max-w-2xl mx-auto space-y-2">
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100  text-emerald-800  text-xs font-bold">
         <span>🌱</span> <span>A FARM SUSTAINABILITY</span>
       </div>
-      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 dark:text-stone-100">
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 ">
         Get in Touch with Our Garden Team
       </h1>
-      <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+      <p class="text-xs sm:text-sm text-stone-500 ">
         Have questions about organic plant care, terrace farm setups or bulk return gifts? We're here to help.
       </p>
     </div>
@@ -17,11 +17,11 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
       <!-- Left Column: Modern Contact Form & WhatsApp CTA -->
-      <div class="lg:col-span-7 bg-white dark:bg-zinc-900 rounded-3xl p-6 sm:p-10 border border-stone-200/90 dark:border-zinc-800 shadow-md space-y-6">
+      <div class="lg:col-span-7 bg-white  rounded-3xl p-6 sm:p-10 border border-stone-200/90  shadow-md space-y-6">
 
-        <div class="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-zinc-800">
+        <div class="flex items-center justify-between pb-4 border-b border-stone-100 ">
           <div>
-            <h2 class="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">
+            <h2 class="font-serif text-2xl font-bold text-stone-900 ">
               Send Us a Message
             </h2>
             <p class="text-xs text-stone-500">
@@ -34,12 +34,12 @@
         </div>
 
         <!-- Success notification -->
-        <div *ngIf="isSubmitted()" class="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-3">
+        <div *ngIf="isSubmitted()" class="p-6 rounded-2xl bg-emerald-50  border border-emerald-200  text-center space-y-3">
           <div class="text-3xl">🌿</div>
-          <h3 class="font-serif text-xl font-bold text-emerald-900 dark:text-emerald-300">
+          <h3 class="font-serif text-xl font-bold text-emerald-900 ">
             Nandri! Message Received
           </h3>
-          <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed max-w-md mx-auto">
+          <p class="text-xs text-stone-600  leading-relaxed max-w-md mx-auto">
             Our team at Babu Organic Garden has received your note. We will get back to you at <strong>{{ mobile() }}</strong> shortly.
           </p>
           <div class="pt-2 flex justify-center gap-3">
@@ -52,7 +52,7 @@
             </a>
             <button
               (click)="resetForm()"
-              class="px-4 py-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 text-stone-700 dark:text-stone-300 text-xs font-semibold">
+              class="px-4 py-2.5 rounded-xl border border-stone-300  text-stone-700  text-xs font-semibold">
               Send Another
             </button>
           </div>
@@ -62,7 +62,7 @@
         <form *ngIf="!isSubmitted()" (ngSubmit)="onSubmit()" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">
+              <label class="block text-xs font-bold text-stone-700  mb-1">
                 Full Name <span class="text-rose-500">*</span>
               </label>
               <input
@@ -72,11 +72,11 @@
                 [ngModel]="name()"
                 (ngModelChange)="name.set($event)"
                 name="name"
-                class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-900 dark:text-stone-100 focus:outline-hidden focus:border-emerald-600">
+                class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200  bg-stone-50  text-stone-900  focus:outline-hidden focus:border-emerald-600">
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">
+              <label class="block text-xs font-bold text-stone-700  mb-1">
                 Mobile Number <span class="text-rose-500">*</span>
               </label>
               <input
@@ -86,13 +86,13 @@
                 [ngModel]="mobile()"
                 (ngModelChange)="mobile.set($event)"
                 name="mobile"
-                class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-900 dark:text-stone-100 focus:outline-hidden focus:border-emerald-600">
+                class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200  bg-stone-50  text-stone-900  focus:outline-hidden focus:border-emerald-600">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">
+              <label class="block text-xs font-bold text-stone-700  mb-1">
                 Email Address
               </label>
               <input
@@ -101,18 +101,18 @@
                 [ngModel]="email()"
                 (ngModelChange)="email.set($event)"
                 name="email"
-                class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-900 dark:text-stone-100 focus:outline-hidden focus:border-emerald-600">
+                class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200  bg-stone-50  text-stone-900  focus:outline-hidden focus:border-emerald-600">
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">
+              <label class="block text-xs font-bold text-stone-700  mb-1">
                 Inquiry Topic
               </label>
               <select
                 [ngModel]="subject()"
                 (ngModelChange)="subject.set($event)"
                 name="subject"
-                class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-900 dark:text-stone-100 focus:outline-hidden focus:border-emerald-600">
+                class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200  bg-stone-50  text-stone-900  focus:outline-hidden focus:border-emerald-600">
                 <option value="Organic Plant Care & Advice">Organic Plant Care & Advice</option>
                 <option value="Live Parcel Delivery & Tracking">Live Parcel Delivery Status</option>
                 <option value="Bulk Wedding Return Gifts">Bulk Return Gifts (50+ Pots)</option>
@@ -123,7 +123,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">
+            <label class="block text-xs font-bold text-stone-700  mb-1">
               Your Message or Plant Inquiry
             </label>
             <textarea
@@ -132,7 +132,7 @@
               [ngModel]="message()"
               (ngModelChange)="message.set($event)"
               name="message"
-              class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-900 dark:text-stone-100 focus:outline-hidden focus:border-emerald-600"></textarea>
+              class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200  bg-stone-50  text-stone-900  focus:outline-hidden focus:border-emerald-600"></textarea>
           </div>
 
           <div class="pt-2 flex flex-col sm:flex-row gap-3">
@@ -163,26 +163,26 @@
       <div class="lg:col-span-5 space-y-6">
 
         <!-- Store Details Card -->
-        <div class="bg-white dark:bg-zinc-900 rounded-3xl p-6 sm:p-8 border border-stone-200/90 dark:border-zinc-800 shadow-md space-y-5">
+        <div class="bg-white  rounded-3xl p-6 sm:p-8 border border-stone-200/90  shadow-md space-y-5">
           <div class="flex items-center gap-3">
             <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-emerald-500 shadow-md shrink-0">
               <img src="images/logo.jpg" alt="Babu Organic Garden" class="w-full h-full object-cover">
             </div>
             <div>
-              <h3 class="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+              <h3 class="font-serif text-xl font-bold text-stone-900 ">
                 BABU ORGANIC GARDEN
               </h3>
-              <p class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+              <p class="text-xs text-emerald-700  font-semibold">
                 A Farm Sustainability
               </p>
             </div>
           </div>
 
-          <div class="space-y-3.5 text-xs text-stone-600 dark:text-stone-300 pt-2 border-t border-stone-100 dark:border-zinc-800">
+          <div class="space-y-3.5 text-xs text-stone-600  pt-2 border-t border-stone-100 ">
             <div class="flex items-start gap-3">
               <span class="text-base text-rose-500">📍</span>
               <div>
-                <strong class="block text-stone-900 dark:text-stone-100 font-bold">Organic Farm & Nursery:</strong>
+                <strong class="block text-stone-900  font-bold">Organic Farm & Nursery:</strong>
                 <span>Babu Organic Garden & Farm, Chennai, Tamil Nadu, India</span>
               </div>
             </div>
@@ -190,16 +190,16 @@
             <div class="flex items-start gap-3">
               <span class="text-base text-emerald-600">💬</span>
               <div>
-                <strong class="block text-stone-900 dark:text-stone-100 font-bold">WhatsApp & Helpline Support:</strong>
-                <span class="text-stone-600 dark:text-stone-300">Click below or use WhatsApp button for instant plant care guidance</span>
+                <strong class="block text-stone-900  font-bold">WhatsApp & Helpline Support:</strong>
+                <span class="text-stone-600 ">Click below or use WhatsApp button for instant plant care guidance</span>
               </div>
             </div>
 
             <div class="flex items-start gap-3">
               <span class="text-base text-sky-600">✉️</span>
               <div>
-                <strong class="block text-stone-900 dark:text-stone-100 font-bold">Email Support:</strong>
-                <a href="mailto:support@babuorganicgarden.com" class="hover:text-emerald-600 font-medium text-stone-900 dark:text-stone-100">
+                <strong class="block text-stone-900  font-bold">Email Support:</strong>
+                <a href="mailto:support@babuorganicgarden.com" class="hover:text-emerald-600 font-medium text-stone-900 ">
                   support@babuorganicgarden.com
                 </a>
               </div>
@@ -208,27 +208,27 @@
             <div class="flex items-start gap-3">
               <span class="text-base text-amber-500">⏰</span>
               <div>
-                <strong class="block text-stone-900 dark:text-stone-100 font-bold">Visiting Hours:</strong>
-                <span class="font-medium text-emerald-700 dark:text-emerald-400">Open All 7 Days: 8:00 AM – 8:30 PM</span>
+                <strong class="block text-stone-900  font-bold">Visiting Hours:</strong>
+                <span class="font-medium text-emerald-700 ">Open All 7 Days: 8:00 AM – 8:30 PM</span>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Stylized Location Map Card -->
-        <div class="bg-white dark:bg-zinc-900 rounded-3xl p-6 border border-stone-200/90 dark:border-zinc-800 shadow-md space-y-4">
+        <div class="bg-white  rounded-3xl p-6 border border-stone-200/90  shadow-md space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">
+            <h3 class="font-serif text-lg font-bold text-stone-900 ">
               Farm & Nursery Location
             </h3>
             <span class="text-xs text-stone-400">Tamil Nadu</span>
           </div>
 
           <!-- Stylized Visual Map Preview -->
-          <div class="relative rounded-2xl overflow-hidden aspect-video bg-emerald-950/20 border border-stone-200 dark:border-zinc-700 flex flex-col justify-between p-4 group">
-            <div class="absolute inset-0 bg-gradient-to-br from-stone-100 via-emerald-50 to-stone-200 dark:from-zinc-800 dark:via-zinc-900 dark:to-zinc-800 flex items-center justify-center">
+          <div class="relative rounded-2xl overflow-hidden aspect-video bg-emerald-950/20 border border-stone-200  flex flex-col justify-between p-4 group">
+            <div class="absolute inset-0 bg-gradient-to-br from-stone-100 via-emerald-50 to-stone-200    flex items-center justify-center">
               <div class="w-full h-full opacity-30 flex items-center justify-center">
-                <svg viewBox="0 0 400 200" class="w-full h-full stroke-emerald-600/30 dark:stroke-emerald-400/20" fill="none" stroke-width="2">
+                <svg viewBox="0 0 400 200" class="w-full h-full stroke-emerald-600/30 " fill="none" stroke-width="2">
                   <path d="M0 50 Q100 80 200 40 T400 70"/>
                   <path d="M50 0 Q150 100 250 80 T350 200"/>
                   <path d="M200 0 L200 200" stroke-dasharray="4"/>
@@ -238,7 +238,7 @@
             </div>
 
             <div class="relative z-10 flex items-center justify-between text-xs">
-              <span class="bg-white/90 dark:bg-zinc-900/90 px-2.5 py-1 rounded-md font-bold text-stone-700 dark:text-stone-200 shadow-xs">
+              <span class="bg-white/90  px-2.5 py-1 rounded-md font-bold text-stone-700  shadow-xs">
                 Sustainable Organic Farm & Nursery
               </span>
             </div>
@@ -254,7 +254,7 @@
               <div class="mt-2 bg-[#1b4332] text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-lg">
                 Babu Organic Garden
               </div>
-              <div class="text-[10px] text-stone-600 dark:text-stone-300 font-semibold bg-white/90 dark:bg-zinc-900/90 px-2.5 py-0.5 rounded-md mt-1 shadow-xs">
+              <div class="text-[10px] text-stone-600  font-semibold bg-white/90  px-2.5 py-0.5 rounded-md mt-1 shadow-xs">
                 A Farm Sustainability
               </div>
             </div>

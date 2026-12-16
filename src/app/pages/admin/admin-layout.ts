@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { LeftNavigationComponent } from '../../components/left-navigation/left-navigation.component';
 
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [LeftNavigationComponent, MatIconModule, RouterOutlet],
+  imports: [LeftNavigationComponent, MatIconModule, RouterLink, RouterOutlet],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.css'
 })

@@ -1,37 +1,37 @@
 <aside class="admin-sidebar" [class.mobile-open]="isOpen()">
-  <a class="brand" routerLink="/admin" (click)="close()">
-    <span class="brand-mark">
-      <img src="images/logo.jpg" alt="" />
-    </span>
-    <span class="brand-copy">
-      <strong>Babu Organic</strong>
-      <small>Garden Admin</small>
-    </span>
-  </a>
+  <button
+    class="sidebar-collapse-button"
+    type="button"
+    [attr.aria-label]="isCollapsed() ? 'Expand workspace menu' : 'Collapse workspace menu'"
+    (click)="toggle()">
+    <span>Workspace Menu</span>
+    <mat-icon aria-hidden="true">{{ isCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+  </button>
 
-  <div class="nav-caption">Workspace</div>
   <nav aria-label="Admin navigation">
     <a
       routerLink="/admin"
       routerLinkActive="active"
       [routerLinkActiveOptions]="{ exact: true }"
+      title="Dashboard"
       (click)="close()">
       <mat-icon aria-hidden="true">dashboard</mat-icon>
       <span>Dashboard</span>
     </a>
-    <a routerLink="/admin/categories" routerLinkActive="active" (click)="close()">
+    <a routerLink="/admin/categories" routerLinkActive="active" title="Categories" (click)="close()">
       <mat-icon aria-hidden="true">grid_view</mat-icon>
       <span>Categories</span>
     </a>
-    <a class="storefront-link" routerLink="/shop">
-      <mat-icon aria-hidden="true">storefront</mat-icon>
-      <span>View storefront</span>
-      <mat-icon class="external-icon" aria-hidden="true">open_in_new</mat-icon>
-    </a>
   </nav>
 
-  <div class="sidebar-note">
-    <span class="note-icon"><mat-icon aria-hidden="true">eco</mat-icon></span>
-    <p>Growing a greener tomorrow, one garden at a time.</p>
-  </div>
+  <a
+    class="storefront-link"
+    routerLink="/shop"
+    target="_blank"
+    rel="noopener"
+    title="View storefront">
+    <mat-icon aria-hidden="true">storefront</mat-icon>
+    <span>View storefront</span>
+    <mat-icon class="external-icon" aria-hidden="true">open_in_new</mat-icon>
+  </a>
 </aside>

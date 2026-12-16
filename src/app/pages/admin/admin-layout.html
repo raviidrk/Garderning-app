@@ -1,5 +1,5 @@
 <div class="admin-shell">
-  <app-left-navigation #navigation />
+  <app-left-navigation #navigation [class.collapsed]="navigation.isCollapsed()" />
 
   @if (navigation.isOpen()) {
     <button
@@ -12,13 +12,15 @@
 
   <div class="admin-main">
     <header class="admin-topbar">
-      <button
-        class="mobile-menu-button"
-        type="button"
-        aria-label="Open navigation"
-        (click)="navigation.toggle()">
-        <mat-icon aria-hidden="true">menu</mat-icon>
-      </button>
+      <a class="header-brand" routerLink="/admin">
+        <span class="header-brand-mark">
+          <img src="images/logo.jpg" alt="" />
+        </span>
+        <span class="header-brand-copy">
+          <strong>Babu Organic</strong>
+          <small>Garden Admin</small>
+        </span>
+      </a>
 
       <div class="topbar-spacer"></div>
       <div class="topbar-actions">
@@ -67,7 +69,15 @@
       </div>
     </header>
 
-    <main class="admin-content">
+    <main class="admin-content" [class.sidebar-collapsed]="navigation.isCollapsed()">
+      <button
+        class="mobile-sidebar-trigger"
+        type="button"
+        aria-label="Open navigation"
+        (click)="navigation.toggle()">
+        <mat-icon aria-hidden="true">menu</mat-icon>
+        <span>Menu</span>
+      </button>
       <router-outlet></router-outlet>
     </main>
   </div>

@@ -1,9 +1,11 @@
 :host {
   position: fixed;
   z-index: 40;
-  inset: 0 auto 0 0;
+  inset: 74px auto 0 0;
   width: 252px;
-  transition: transform 180ms ease;
+  transition:
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .admin-sidebar {
@@ -11,51 +13,50 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: 26px 16px 18px;
+  padding: 18px 16px;
   color: #f0fdf4;
   background: linear-gradient(160deg, #1b4332 0%, #12261b 100%);
+  transition: padding 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.brand {
+.sidebar-collapse-button {
   display: flex;
+  min-height: 38px;
   align-items: center;
-  gap: 12px;
-  padding: 0 9px 30px;
-  color: inherit;
-  text-decoration: none;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  color: #c1d9c8;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
 }
 
-.brand-mark {
-  display: grid;
-  width: 43px;
-  height: 43px;
+.sidebar-collapse-button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-collapse-button span {
+  display: block;
+  max-width: 180px;
   overflow: hidden;
-  place-items: center;
-  border: 2px solid rgba(216, 243, 220, 0.55);
-  border-radius: 50%;
-  background: #fff;
+  color: #e0eee4;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: max-width 220ms ease, opacity 140ms ease;
 }
 
-.brand-mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.brand-copy strong {
-  font-size: 15px;
-  line-height: 1.2;
-}
-
-.brand-copy small {
-  color: #b7d8c1;
-  font-size: 12px;
+.sidebar-collapse-button mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
 }
 
 .nav-caption {
@@ -83,7 +84,20 @@ nav a {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    gap 220ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+nav a span,
+.storefront-link > span {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  opacity: 1;
+  white-space: nowrap;
+  transition: max-width 220ms ease, opacity 140ms ease;
 }
 
 nav a mat-icon {
@@ -102,29 +116,62 @@ nav a.active {
   box-shadow: 0 5px 16px rgba(5, 35, 18, 0.2);
 }
 
-nav .storefront-link {
-  margin-top: 15px;
+.storefront-link {
+  display: flex;
+  min-height: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  gap: 13px;
+  margin-top: auto;
+  padding: 0 12px;
   border-top: 1px solid rgba(216, 243, 220, 0.15);
-  border-radius: 0 0 9px 9px;
+  border-radius: 0;
   color: #b7d8c1;
   font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    gap 220ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
-nav .storefront-link .external-icon {
+.storefront-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.storefront-link > mat-icon:first-child {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+}
+
+.storefront-link .external-icon {
   width: 15px;
   height: 15px;
   margin-left: auto;
   font-size: 15px;
+  transition: width 220ms ease, opacity 140ms ease;
 }
 
 .sidebar-note {
   display: grid;
+  max-height: 120px;
   gap: 12px;
-  margin-top: auto;
+  margin-top: 24px;
   padding: 15px 13px;
   border: 1px solid rgba(216, 243, 220, 0.12);
   border-radius: 12px;
   background: rgba(10, 22, 15, 0.25);
+  overflow: hidden;
+  transition:
+    max-height 220ms ease,
+    gap 220ms ease,
+    margin 220ms ease,
+    padding 220ms ease,
+    opacity 140ms ease,
+    border-color 220ms ease;
 }
 
 .note-icon {
@@ -144,13 +191,83 @@ nav .storefront-link .external-icon {
   line-height: 1.6;
 }
 
+:host(.collapsed) {
+  width: 76px;
+}
+
+:host(.collapsed) .admin-sidebar {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+:host(.collapsed) .sidebar-collapse-button {
+  justify-content: center;
+  padding: 0;
+}
+
+:host(.collapsed) .sidebar-collapse-button span {
+  max-width: 0;
+  opacity: 0;
+}
+
+:host(.collapsed) nav a {
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
+:host(.collapsed) nav a span,
+:host(.collapsed) .storefront-link > span {
+  max-width: 0;
+  opacity: 0;
+}
+
+:host(.collapsed) .sidebar-note {
+  max-height: 0;
+  gap: 0;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-color: transparent;
+  opacity: 0;
+}
+
+:host(.collapsed) .storefront-link {
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
+:host(.collapsed) .storefront-link .external-icon {
+  display: none;
+}
+
 @media (max-width: 760px) {
   :host {
+    inset: 64px auto 0 0;
     transform: translateX(-100%);
     box-shadow: 12px 0 32px rgba(10, 22, 15, 0.2);
   }
 
   :host(.mobile-open) {
     transform: translateX(0);
+  }
+
+  .sidebar-collapse-button {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  .admin-sidebar,
+  .sidebar-collapse-button span,
+  nav a,
+  nav a span,
+  .storefront-link,
+  .storefront-link > span,
+  .storefront-link .external-icon,
+  .sidebar-note {
+    transition-duration: 0.01ms;
   }
 }

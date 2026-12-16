@@ -21,7 +21,7 @@ describe('CategoryService', () => {
     httpMock.verify();
   });
 
-  it('should fetch categories from GET API and map image_content_type and image_data', () => {
+  it('should fetch categories from GET API and map image_content_type, image_data, and subcategories', () => {
     service.getAll().subscribe(categories => {
       expect(categories.length).toBe(1);
       expect(categories[0].id).toBe('CAT000001');
@@ -34,6 +34,19 @@ describe('CategoryService', () => {
       expect(categories[0].modifiedBy).toBe('USR000001');
       expect(categories[0].createdAt).toBe('2026-12-12T20:35:54+05:30');
       expect(categories[0].updatedAt).toBe('2026-12-12T20:35:54+05:30');
+      expect(categories[0].subcategories).toEqual([
+        {
+          id: 'SUB000001',
+          categoryId: 'CAT000001',
+          name: 'Leafy Greens',
+          description: 'Fresh leafy vegetables',
+          isActive: true,
+          createdBy: 'USR000001',
+          modifiedBy: 'USR000001',
+          createdAt: '2026-12-16T18:08:49.171Z',
+          updatedAt: '2026-12-16T18:08:49.171Z'
+        }
+      ]);
     });
 
     const req = httpMock.expectOne(
@@ -52,23 +65,40 @@ describe('CategoryService', () => {
         created_by: 'USR000001',
         modified_by: 'USR000001',
         created_at: '2026-12-12T20:35:54+05:30',
-        updated_at: '2026-12-12T20:35:54+05:30'
+        updated_at: '2026-12-12T20:35:54+05:30',
+        subcategories: [
+          {
+            id: 'SUB000001',
+            category_id: 'CAT000001',
+            name: 'Leafy Greens',
+            description: 'Fresh leafy vegetables',
+            is_active: true,
+            created_by: 'USR000001',
+            modified_by: 'USR000001',
+            created_at: '2026-12-16T18:08:49.171Z',
+            updated_at: '2026-12-16T18:08:49.171Z'
+          }
+        ]
       }
     ]);
   });
 
-  it('should create a category with POST API payload including USR000001', () => {
+  it('should create a category with POST API payload including USR000001 and subcategories', () => {
     service
       .create({
         name: 'Vegetables',
         description: 'Vegetable',
         imageUrl: 'data:image/png;base64,iVBORw0KGgo=',
-        isActive: true
+        isActive: true,
+        subcategories: [
+          { name: 'Leafy Greens' }
+        ]
       })
       .subscribe(created => {
         expect(created.id).toBe('CAT000001');
         expect(created.name).toBe('Vegetables');
         expect(created.imageUrl).toBe('data:image/png;base64,iVBORw0KGgo=');
+        expect(created.subcategories?.length).toBe(1);
       });
 
     const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category');
@@ -81,7 +111,14 @@ describe('CategoryService', () => {
         image_data: 'iVBORw0KGgo=',
         is_active: true,
         created_by: 'USR000001',
-        modified_by: 'USR000001'
+        modified_by: 'USR000001',
+        subcategories: [
+          {
+            name: 'Leafy Greens',
+            description: '',
+            is_active: true
+          }
+        ]
       })
     );
     expect(req.request.body.created_at).toBeTruthy();
@@ -97,7 +134,16 @@ describe('CategoryService', () => {
       created_by: 'USR000001',
       modified_by: 'USR000001',
       created_at: '2026-12-15T17:03:07.659Z',
-      updated_at: '2026-12-15T17:03:07.659Z'
+      updated_at: '2026-12-15T17:03:07.659Z',
+      subcategories: [
+        {
+          id: 'SUB000001',
+          category_id: 'CAT000001',
+          name: 'Leafy Greens',
+          description: '',
+          is_active: true
+        }
+      ]
     });
   });
 
@@ -167,12 +213,22 @@ describe('CategoryService', () => {
       .update('CAT000001', {
         name: 'Fresh Vegetables',
         description: 'Organic vegetables',
-        isActive: false
+        isActive: false,
+        createdAt: '2026-12-12T20:35:54+05:30',
+        subcategories: [
+          {
+            id: 'SUB000001',
+            name: 'Leafy Greens',
+            description: 'Fresh leafy greens',
+            isActive: true
+          }
+        ]
       })
       .subscribe(updated => {
         expect(updated.id).toBe('CAT000001');
         expect(updated.name).toBe('Fresh Vegetables');
         expect(updated.isActive).toBe(false);
+        expect(updated.subcategories?.length).toBe(1);
       });
 
     const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
@@ -182,11 +238,20 @@ describe('CategoryService', () => {
         name: 'Fresh Vegetables',
         description: 'Organic vegetables',
         is_active: false,
-        modified_by: 'USR000001'
+        created_at: '2026-12-12T20:35:54+05:30',
+        modified_by: 'USR000001',
+        subcategories: [
+          {
+            id: 'SUB000001',
+            name: 'Leafy Greens',
+            description: 'Fresh leafy greens',
+            is_active: true
+          }
+        ]
       })
     );
     expect(req.request.body.created_by).toBeUndefined();
-    expect(req.request.body.created_at).toBeUndefined();
+    expect(req.request.body.updated_at).toBeTruthy();
 
     req.flush({
       id: 'CAT000001',
@@ -198,7 +263,16 @@ describe('CategoryService', () => {
       created_by: 'USR000001',
       modified_by: 'USR000001',
       created_at: '2026-12-12T20:35:54+05:30',
-      updated_at: '2026-12-15T17:45:00Z'
+      updated_at: '2026-12-15T17:45:00Z',
+      subcategories: [
+        {
+          id: 'SUB000001',
+          category_id: 'CAT000001',
+          name: 'Leafy Greens',
+          description: 'Fresh leafy greens',
+          is_active: true
+        }
+      ]
     });
   });
 

@@ -1,154 +1,143 @@
-<div class="bg-[#fbf9f4]  min-h-screen py-8 transition-colors">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-
-    <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="category-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-title-group">
+      <mat-icon class="page-title-icon" aria-hidden="true">eco</mat-icon>
       <div>
-        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 ">
-          Category Management
-        </h1>
-        <p class="text-xs sm:text-sm text-stone-500  mt-1">
-          Manage your gardening product categories.
-        </p>
+        <h1 class="page-title">Categories</h1>
+        <p class="page-subtitle">Manage your product categories</p>
       </div>
-
-      <button
-        mat-flat-button
-        color="primary"
-        type="button"
-        class="self-start sm:self-auto"
-        (click)="addCategory()">
-        <mat-icon>add</mat-icon>
-        <span>Add Category</span>
-      </button>
     </div>
 
-    <!-- Error Message -->
-    @if (errorMessage()) {
-      <div class="error-banner" role="alert">
-        <div class="flex items-center gap-2">
-          <mat-icon class="shrink-0">error_outline</mat-icon>
-          <span>{{ errorMessage() }}</span>
-        </div>
-        <button
-          mat-icon-button
-          type="button"
-          aria-label="Dismiss error"
-          (click)="errorMessage.set('')">
-          <mat-icon>close</mat-icon>
-        </button>
+    <button
+      mat-flat-button
+      type="button"
+      class="add-category-btn"
+      (click)="addCategory()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      <span>Add Category</span>
+    </button>
+  </div>
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <div class="error-content">
+        <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Dismiss error"
+        (click)="errorMessage.set('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+
+  <!-- Category Table Card -->
+  <mat-card appearance="outlined" class="category-card">
+    @if (loading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p class="loading-text">Loading categories...</p>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table
+          mat-table
+          [dataSource]="categories()"
+          [trackBy]="trackById"
+          class="category-table">
+
+          <!-- Image Column -->
+          <ng-container matColumnDef="image">
+            <th mat-header-cell *matHeaderCellDef class="category-header-cell col-image">
+              Image
+            </th>
+            <td mat-cell *matCellDef="let category" class="category-cell col-image">
+              @if (category.imageUrl) {
+                <img
+                  [src]="category.imageUrl"
+                  [alt]="category.name"
+                  class="category-thumbnail" />
+              } @else {
+                <div class="category-placeholder" aria-hidden="true">
+                  <mat-icon>image</mat-icon>
+                </div>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Category Name Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef class="category-header-cell col-name">
+              Category Name
+            </th>
+            <td mat-cell *matCellDef="let category" class="category-cell col-name">
+              <div class="category-name">{{ category.name }}</div>
+              @if (category.description) {
+                <div class="category-description">{{ category.description }}</div>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef class="category-header-cell col-status">
+              Status
+            </th>
+            <td mat-cell *matCellDef="let category" class="category-cell col-status">
+              <span
+                class="status-badge"
+                [class.status-active]="category.isActive"
+                [class.status-inactive]="!category.isActive">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>{{ category.isActive ? 'Active' : 'Inactive' }}</span>
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="category-header-cell col-actions">
+              Actions
+            </th>
+            <td mat-cell *matCellDef="let category" class="category-cell col-actions">
+              <div class="actions-group">
+                <button
+                  type="button"
+                  class="action-btn action-btn-edit"
+                  matTooltip="Edit"
+                  aria-label="Edit category"
+                  (click)="editCategory(category)">
+                  <mat-icon aria-hidden="true">edit</mat-icon>
+                </button>
+
+                <button
+                  type="button"
+                  class="action-btn action-btn-delete"
+                  [disabled]="!category.isActive"
+                  [matTooltip]="category.isActive ? 'Delete' : 'Inactive'"
+                  aria-label="Delete category"
+                  (click)="deleteCategory(category)">
+                  <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns" class="category-header-row"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="category-row"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="empty-cell" [attr.colspan]="displayedColumns.length">
+              No categories found.
+            </td>
+          </tr>
+        </table>
       </div>
     }
-
-    <!-- Material Table Card -->
-    <mat-card appearance="outlined" class="category-card">
-      <!-- Card Toolbar -->
-      <div class="category-toolbar">
-        <span class="text-xs text-stone-500 ">
-          {{ categories().length }} {{ categories().length === 1 ? 'category' : 'categories' }}
-        </span>
-      </div>
-
-      <!-- Loading -->
-      @if (loading()) {
-        <div class="flex flex-col items-center justify-center py-12 px-4 text-center">
-          <mat-spinner diameter="36"></mat-spinner>
-          <p class="text-sm text-stone-500  mt-3">
-            Loading categories...
-          </p>
-        </div>
-      } @else {
-        <div class="overflow-x-auto">
-          <table
-            mat-table
-            [dataSource]="categories()"
-            [trackBy]="trackById"
-            class="category-table w-full">
-
-            <!-- Image Column -->
-            <ng-container matColumnDef="image">
-              <th mat-header-cell *matHeaderCellDef>Image</th>
-              <td mat-cell *matCellDef="let category">
-                @if (category.imageUrl) {
-                  <img
-                    [src]="category.imageUrl"
-                    [alt]="category.name"
-                    class="category-thumbnail" />
-                } @else {
-                  <div class="category-placeholder">
-                    <mat-icon>image</mat-icon>
-                  </div>
-                }
-              </td>
-            </ng-container>
-
-            <!-- Category Name Column -->
-            <ng-container matColumnDef="name">
-              <th mat-header-cell *matHeaderCellDef>Category Name</th>
-              <td mat-cell *matCellDef="let category">
-                <div class="font-medium text-stone-900 ">
-                  {{ category.name }}
-                </div>
-                @if (category.description) {
-                  <div class="text-xs text-stone-500  truncate max-w-xs">
-                    {{ category.description }}
-                  </div>
-                }
-              </td>
-            </ng-container>
-
-            <!-- Status Column -->
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>Status</th>
-              <td mat-cell *matCellDef="let category" class="whitespace-nowrap">
-                <mat-chip
-                  [class.status-active]="category.isActive"
-                  [class.status-inactive]="!category.isActive">
-                  {{ category.isActive ? 'Active' : 'Inactive' }}
-                </mat-chip>
-              </td>
-            </ng-container>
-
-            <!-- Actions Column -->
-            <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
-              <td mat-cell *matCellDef="let category" class="actions-cell whitespace-nowrap">
-                <div class="inline-flex items-center justify-end gap-1">
-                  <button
-                    mat-icon-button
-                    type="button"
-                    matTooltip="Edit"
-                    aria-label="Edit category"
-                    (click)="editCategory(category)">
-                    <mat-icon>edit</mat-icon>
-                  </button>
-
-                  <button
-                    mat-icon-button
-                    color="warn"
-                    type="button"
-                    [disabled]="!category.isActive"
-                    [matTooltip]="category.isActive ? 'Delete' : 'Inactive'"
-                    aria-label="Delete category"
-                    (click)="deleteCategory(category)">
-                    <mat-icon>delete</mat-icon>
-                  </button>
-                </div>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="category-row"></tr>
-
-            <tr class="mat-row" *matNoDataRow>
-              <td class="mat-cell py-12 px-4 text-center text-sm text-stone-500 " [attr.colspan]="displayedColumns.length">
-                No categories found.
-              </td>
-            </tr>
-          </table>
-        </div>
-      }
-    </mat-card>
-
-  </div>
+  </mat-card>
 </div>

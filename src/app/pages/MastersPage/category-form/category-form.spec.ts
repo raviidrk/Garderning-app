@@ -28,12 +28,22 @@ describe('CategoryForm', () => {
     await fixture.whenStable();
   });
 
-  it('should create with Angular Material form controls', () => {
+  it('should create with Angular Material form controls and subcategories section without active toggle', () => {
     expect(component).toBeTruthy();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelectorAll('mat-form-field').length).toBe(2);
     expect(compiled.querySelector('input[type="file"]')).toBeTruthy();
-    expect(compiled.querySelector('mat-slide-toggle')).toBeTruthy();
+    expect(compiled.querySelector('mat-slide-toggle')).toBeNull();
+    expect(compiled.querySelector('.subcategories-section')).toBeTruthy();
+    expect(component.subcategoryControls.length).toBe(1);
+
+    component.addSubcategory();
+    fixture.detectChanges();
+    expect(component.subcategoryControls.length).toBe(2);
+
+    component.removeSubcategory(1);
+    fixture.detectChanges();
+    expect(component.subcategoryControls.length).toBe(1);
   });
 
   it('should update image preview signal immediately on file select and clear on remove', async () => {
@@ -96,5 +106,45 @@ describe('CategoryForm', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Image size must be 1.5 MB or less.');
+  });
+
+  it('should populate existing subcategories on edit and require name only when description is entered', () => {
+    component.category = {
+      id: 'CAT000001',
+      name: 'Garden Tools',
+      description: 'Gardening equipment',
+      isActive: true,
+      createdAt: '2026-12-16T18:08:49.171Z',
+      subcategories: [
+        {
+          id: 'SUB000001',
+          categoryId: 'CAT000001',
+          name: 'Hand Tools',
+          description: 'Small hand tools',
+          isActive: true
+        }
+      ]
+    };
+
+    component.ngOnChanges({
+      category: {
+        currentValue: component.category,
+        previousValue: null,
+        firstChange: false,
+        isFirstChange: () => false
+      }
+    });
+    fixture.detectChanges();
+
+    expect(component.subcategoryControls.length).toBe(1);
+    expect(component.subcategoryControls.at(0).controls.id.value).toBe('SUB000001');
+    expect(component.subcategoryControls.at(0).controls.name.value).toBe('Hand Tools');
+
+    component.addSubcategory();
+    component.subcategoryControls.at(1).controls.description.setValue('Missing name');
+    component.submit();
+    fixture.detectChanges();
+
+    expect(component.errorMessage()).toContain('subcategory name');
   });
 });

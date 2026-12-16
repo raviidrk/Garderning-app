@@ -1,4 +1,3 @@
-
 import {
   ChangeDetectorRef,
   Component,
@@ -17,7 +16,10 @@ import {
 import { CommonModule } from '@angular/common';
 
 import {
+  FormArray,
   FormBuilder,
+  FormControl,
+  FormGroup,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
@@ -29,14 +31,15 @@ import {
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import {
   Category,
-  CategoryRequest
+  CategoryRequest,
+  Subcategory,
+  SubcategoryRequest
 } from '../../../models/category.model';
 
 import {
@@ -47,6 +50,13 @@ export interface CategoryFormDialogData {
   category?: Category | null;
 }
 
+type SubcategoryFormGroup = FormGroup<{
+  id: FormControl<string>;
+  name: FormControl<string>;
+  description: FormControl<string>;
+  isActive: FormControl<boolean>;
+}>;
+
 @Component({
   selector: 'app-category-form',
   standalone: true,
@@ -56,7 +66,6 @@ export interface CategoryFormDialogData {
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSlideToggleModule,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule
@@ -94,6 +103,10 @@ export class CategoryForm implements OnInit, OnChanges {
 
   imagePreviewUrl = signal('');
 
+  subcategoriesExpanded = signal(true);
+
+  subcategoryRows = signal<SubcategoryFormGroup[]>([]);
+
   form = this.fb.nonNullable.group({
 
     name: ['', [
@@ -109,8 +122,23 @@ export class CategoryForm implements OnInit, OnChanges {
 
     imageContentType: [''],
 
-    isActive: [true]
+    isActive: [true],
+
+    subcategories: this.fb.array<SubcategoryFormGroup>([])
   });
+
+  get subcategoryControls(): FormArray<SubcategoryFormGroup> {
+    return this.form.controls.subcategories;
+  }
+
+  private createSubcategoryGroup(subcategory?: Partial<Subcategory>): SubcategoryFormGroup {
+    return this.fb.nonNullable.group({
+      id: [subcategory?.id ?? ''],
+      name: [subcategory?.name ?? '', Validators.maxLength(100)],
+      description: [subcategory?.description ?? '', Validators.maxLength(500)],
+      isActive: [subcategory?.isActive ?? true]
+    });
+  }
 
   ngOnInit(): void {
     if (this.dialogData && 'category' in this.dialogData) {
@@ -127,6 +155,16 @@ export class CategoryForm implements OnInit, OnChanges {
   }
 
   private loadCategory(): void {
+    this.subcategoryControls.clear();
+    if (this.category?.subcategories?.length) {
+      for (const sub of this.category.subcategories) {
+        this.subcategoryControls.push(this.createSubcategoryGroup(sub));
+      }
+    } else {
+      this.subcategoryControls.push(this.createSubcategoryGroup());
+    }
+    this.syncSubcategoryRows();
+    this.subcategoriesExpanded.set(true);
 
     if (this.category) {
       const preview = this.category.imageUrl ?? '';
@@ -143,7 +181,7 @@ export class CategoryForm implements OnInit, OnChanges {
 
     } else {
 
-      this.form.reset({
+      this.form.patchValue({
         name: '',
         description: '',
         imageUrl: '',
@@ -151,6 +189,8 @@ export class CategoryForm implements OnInit, OnChanges {
         imageContentType: '',
         isActive: true
       });
+      this.form.markAsPristine();
+      this.form.markAsUntouched();
       this.imagePreviewUrl.set('');
     }
 
@@ -159,6 +199,26 @@ export class CategoryForm implements OnInit, OnChanges {
     }
     this.imageError.set('');
     this.errorMessage.set('');
+  }
+
+  private syncSubcategoryRows(): void {
+    this.subcategoryRows.set([...this.subcategoryControls.controls]);
+    this.cdr.markForCheck();
+  }
+
+  toggleSubcategories(): void {
+    this.subcategoriesExpanded.update(expanded => !expanded);
+  }
+
+  addSubcategory(): void {
+    this.subcategoryControls.push(this.createSubcategoryGroup());
+    this.subcategoriesExpanded.set(true);
+    this.syncSubcategoryRows();
+  }
+
+  removeSubcategory(index: number): void {
+    this.subcategoryControls.removeAt(index);
+    this.syncSubcategoryRows();
   }
 
   onImageFileSelected(event: Event): void {
@@ -207,23 +267,49 @@ export class CategoryForm implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
+  isSubcategoryNameMissing(subGroup: SubcategoryFormGroup): boolean {
+    const nameEmpty = !subGroup.controls.name.value.trim();
+    const hasDescription = Boolean(subGroup.controls.description.value.trim());
+    return nameEmpty && hasDescription && (subGroup.touched || subGroup.controls.description.dirty);
+  }
+
   submit(): void {
+    const rawValue = this.form.getRawValue();
+    const missingSubcategoryName = rawValue.subcategories.some(
+      sub => !sub.name.trim() && Boolean(sub.description.trim())
+    );
 
-    if (this.form.invalid || this.loading()) {
-
+    if (this.form.invalid || missingSubcategoryName || this.loading()) {
       this.form.markAllAsTouched();
-
+      if (missingSubcategoryName) {
+        this.subcategoriesExpanded.set(true);
+        this.errorMessage.set('Please enter a subcategory name for each subcategory with a description.');
+      }
       return;
     }
 
     this.loading.set(true);
     this.errorMessage.set('');
 
-    const rawValue = this.form.getRawValue();
+    const subcategories: SubcategoryRequest[] = rawValue.subcategories
+      .filter(sub => sub.name.trim().length > 0)
+      .map(sub => ({
+        ...(sub.id.trim() ? { id: sub.id.trim() } : {}),
+        name: sub.name.trim(),
+        description: sub.description.trim(),
+        isActive: sub.isActive
+      }));
+
     const data: CategoryRequest = {
-      ...rawValue,
+      name: rawValue.name,
+      description: rawValue.description,
+      imageUrl: rawValue.imageUrl,
+      imageData: rawValue.imageData,
+      imageContentType: rawValue.imageContentType,
+      isActive: rawValue.isActive,
       createdBy: this.category?.createdBy,
-      createdAt: this.category?.createdAt
+      createdAt: this.category?.createdAt,
+      subcategories
     };
 
     const request = this.category

@@ -7,7 +7,12 @@ import {
   CategoryApiDto,
   CategoryApiPayload,
   CategoryQuery,
-  CategoryRequest
+  CategoryRequest,
+  CategoryUpdatePayload,
+  Subcategory,
+  SubcategoryApiDto,
+  SubcategoryApiPayload,
+  SubcategoryRequest
 } from '../models/category.model';
 import { CategoryApi } from './category-api';
 
@@ -81,8 +86,9 @@ export class CategoryService implements CategoryApi {
               isActive: payload.is_active,
               createdBy: data.createdBy,
               modifiedBy: payload.modified_by,
-              createdAt: data.createdAt ?? '',
-              updatedAt: payload.updated_at
+              createdAt: payload.created_at,
+              updatedAt: payload.updated_at,
+              subcategories: this.mapSubcategoryFallback(id, data.subcategories)
             };
           }
           return this.mapCategory(dto);
@@ -193,8 +199,63 @@ export class CategoryService implements CategoryApi {
       createdBy: dto.created_by ?? undefined,
       modifiedBy: dto.modified_by ?? undefined,
       createdAt: dto.created_at ?? dto.createdAt ?? '',
-      updatedAt: dto.updated_at ?? dto.updatedAt ?? undefined
+      updatedAt: dto.updated_at ?? dto.updatedAt ?? undefined,
+      subcategories: this.mapSubcategories(dto.subcategories)
     };
+  }
+
+  private mapSubcategories(dtos?: SubcategoryApiDto[] | null): Subcategory[] {
+    if (!Array.isArray(dtos)) {
+      return [];
+    }
+
+    return dtos
+      .filter((item): item is SubcategoryApiDto => Boolean(item && item.name?.trim()))
+      .map(item => ({
+        id: item.id ?? undefined,
+        categoryId: item.category_id ?? item.categoryId ?? undefined,
+        name: item.name,
+        description: item.description ?? undefined,
+        isActive: item.is_active ?? item.isActive ?? true,
+        createdBy: item.created_by ?? undefined,
+        modifiedBy: item.modified_by ?? undefined,
+        createdAt: item.created_at ?? undefined,
+        updatedAt: item.updated_at ?? undefined
+      }));
+  }
+
+  private mapSubcategoryFallback(
+    categoryId: string,
+    subcategories?: SubcategoryRequest[]
+  ): Subcategory[] {
+    if (!Array.isArray(subcategories)) {
+      return [];
+    }
+
+    return subcategories
+      .filter(sub => sub.name?.trim())
+      .map(sub => ({
+        id: sub.id?.trim() || undefined,
+        categoryId,
+        name: sub.name.trim(),
+        description: sub.description?.trim() || undefined,
+        isActive: sub.isActive ?? true
+      }));
+  }
+
+  private toSubcategoryPayloads(subcategories?: SubcategoryRequest[]): SubcategoryApiPayload[] {
+    if (!Array.isArray(subcategories)) {
+      return [];
+    }
+
+    return subcategories
+      .filter(sub => sub.name?.trim())
+      .map(sub => ({
+        ...(sub.id?.trim() ? { id: sub.id.trim() } : {}),
+        name: sub.name.trim(),
+        description: sub.description?.trim() ?? '',
+        is_active: sub.isActive ?? true
+      }));
   }
 
   private toApiPayload(data: CategoryRequest): CategoryApiPayload {
@@ -210,30 +271,25 @@ export class CategoryService implements CategoryApi {
       description: data.description?.trim() ?? '',
       is_active: data.isActive,
       created_by: data.createdBy?.trim() || this.defaultUserId,
-      modified_by: data.modifiedBy?.trim() || this.defaultUserId
+      modified_by: data.modifiedBy?.trim() || this.defaultUserId,
+      subcategories: this.toSubcategoryPayloads(data.subcategories)
     };
   }
 
-  private toUpdatePayload(data: CategoryRequest): {
-    image_content_type: string | null;
-    image_data: string | null;
-    updated_at: string;
-    name: string;
-    description: string;
-    is_active: boolean;
-    modified_by: string;
-  } {
+  private toUpdatePayload(data: CategoryRequest): CategoryUpdatePayload {
     const now = new Date().toISOString();
     const { imageContentType, imageData } = this.extractImagePayload(data);
 
     return {
       image_content_type: imageContentType,
       image_data: imageData,
+      created_at: data.createdAt?.trim() || now,
       updated_at: now,
       name: data.name.trim(),
       description: data.description?.trim() ?? '',
       is_active: data.isActive,
-      modified_by: data.modifiedBy?.trim() || this.defaultUserId
+      modified_by: data.modifiedBy?.trim() || this.defaultUserId,
+      subcategories: this.toSubcategoryPayloads(data.subcategories)
     };
   }
 

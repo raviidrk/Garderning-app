@@ -1,11 +1,15 @@
 <div class="category-dialog-header">
-  <h2 mat-dialog-title class="category-dialog-title font-serif">
-    {{ category ? 'Edit Category' : 'Add Category' }}
-  </h2>
+  <div class="dialog-title-group">
+    <mat-icon class="dialog-title-icon" aria-hidden="true">eco</mat-icon>
+    <h2 mat-dialog-title class="category-dialog-title">
+      {{ category ? 'Edit Category' : 'Add Category' }}
+    </h2>
+  </div>
 
   <button
     mat-icon-button
     type="button"
+    class="dialog-close-btn"
     aria-label="Close dialog"
     [disabled]="loading()"
     (click)="cancel()">
@@ -15,111 +19,176 @@
 
 <form [formGroup]="form" (ngSubmit)="submit()">
   <mat-dialog-content class="category-dialog-content">
-    <div class="pt-2">
+    <div class="form-top-grid">
+      <!-- Left Column: Category Details -->
+      <div class="details-column">
+        <h3 class="section-heading">Category Details</h3>
 
-      <!-- Category Name -->
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Category Name</mat-label>
-        <input
-          matInput
-          type="text"
-          formControlName="name"
-          placeholder="Enter category name"
-          required />
-        @if (form.controls.name.hasError('required')) {
-          <mat-error>Category name is required.</mat-error>
-        }
-        @if (form.controls.name.hasError('maxlength')) {
-          <mat-error>Maximum 100 characters allowed.</mat-error>
-        }
-      </mat-form-field>
+        <!-- Category Name -->
+        <div class="field-group">
+          <label class="field-label" for="category-name-input">
+            Category Name <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field appearance="outline" class="form-field-full">
+            <input
+              id="category-name-input"
+              matInput
+              type="text"
+              formControlName="name"
+              required />
+            @if (form.controls.name.hasError('required')) {
+              <mat-error>Category name is required.</mat-error>
+            }
+            @if (form.controls.name.hasError('maxlength')) {
+              <mat-error>Maximum 100 characters allowed.</mat-error>
+            }
+          </mat-form-field>
+        </div>
 
-    </div>
-
-    <!-- Description -->
-    <mat-form-field appearance="outline" class="w-full mt-2">
-      <mat-label>Description</mat-label>
-      <textarea
-        matInput
-        rows="3"
-        formControlName="description"
-        placeholder="Enter category description"></textarea>
-      <mat-hint align="end">{{ form.controls.description.value.length }} / 500</mat-hint>
-      @if (form.controls.description.hasError('maxlength')) {
-        <mat-error>Maximum 500 characters allowed.</mat-error>
-      }
-    </mat-form-field>
-
-    <!-- Category Image Upload & Preview -->
-    <div class="mt-2 space-y-2">
-      <div class="text-xs font-medium text-stone-600 ">
-        Category Image
+        <!-- Description -->
+        <div class="field-group">
+          <label class="field-label" for="category-description-input">Description</label>
+          <mat-form-field appearance="outline" class="form-field-full">
+            <textarea
+              id="category-description-input"
+              matInput
+              rows="2"
+              formControlName="description"></textarea>
+            <mat-hint align="end">{{ form.controls.description.value.length }} / 500</mat-hint>
+            @if (form.controls.description.hasError('maxlength')) {
+              <mat-error>Maximum 500 characters allowed.</mat-error>
+            }
+          </mat-form-field>
+        </div>
       </div>
 
-      <div class="flex items-center gap-4">
-        @if (imagePreviewUrl()) {
-          <img
-            [src]="imagePreviewUrl()"
-            alt="Category preview"
-            class="category-preview shrink-0" />
-        } @else {
-          <div class="category-preview-placeholder shrink-0">
-            <mat-icon>image</mat-icon>
-          </div>
-        }
+      <!-- Right Column: Category Image -->
+      <div class="image-column">
+        <h3 class="section-heading image-section-heading">Category Image</h3>
+
+        <div class="image-preview-frame">
+          @if (imagePreviewUrl()) {
+            <img
+              [src]="imagePreviewUrl()"
+              alt="Category preview"
+              class="category-preview" />
+          } @else {
+            <div class="category-preview-placeholder" aria-hidden="true">
+              <mat-icon>image</mat-icon>
+            </div>
+          }
+        </div>
 
         <input
           #imageFileInput
           type="file"
           accept="image/*"
-          class="hidden"
+          class="file-input-hidden"
           (change)="onImageFileSelected($event)" />
 
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="image-actions">
+          <button
+            mat-flat-button
+            type="button"
+            class="upload-image-btn"
+            (click)="imageFileInput.click()">
+            <mat-icon aria-hidden="true">cloud_upload</mat-icon>
+            <span>{{ imagePreviewUrl() ? 'Change Image' : 'Upload Image' }}</span>
+          </button>
+
+          @if (imagePreviewUrl()) {
             <button
               mat-stroked-button
               type="button"
-              (click)="imageFileInput.click()">
-              <mat-icon>upload</mat-icon>
-              <span>{{ imagePreviewUrl() ? 'Change Image' : 'Upload Image' }}</span>
+              class="remove-image-btn"
+              (click)="clearImage()">
+              <mat-icon aria-hidden="true">delete_outline</mat-icon>
+              <span>Remove Image</span>
             </button>
-
-            @if (imagePreviewUrl()) {
-              <button
-                mat-stroked-button
-                color="warn"
-                type="button"
-                (click)="clearImage()">
-                <mat-icon>delete</mat-icon>
-                <span>Remove</span>
-              </button>
-            }
-          </div>
-
-          <p class="text-xs text-stone-500 ">
-            Maximum file size: 1.5 MB
-          </p>
-
-          @if (imageError()) {
-            <p class="text-xs text-red-600 " role="alert">
-              {{ imageError() }}
-            </p>
           }
         </div>
+
+        <p class="image-hint">Maximum file size: 1.5 MB</p>
+
+        @if (imageError()) {
+          <p class="image-error" role="alert">
+            {{ imageError() }}
+          </p>
+        }
       </div>
     </div>
 
-    <!-- Active Switch -->
-    <div class="pt-2">
-      <mat-slide-toggle formControlName="isActive" color="primary">
-        Active
-      </mat-slide-toggle>
+    <!-- Subcategories Section -->
+    <div class="subcategories-section">
+      <button
+        type="button"
+        class="subcategories-header"
+        [attr.aria-expanded]="subcategoriesExpanded()"
+        (click)="toggleSubcategories()">
+        <div class="subcategories-header-left">
+          <mat-icon class="subcategories-plus-icon" aria-hidden="true">add_circle</mat-icon>
+          <div class="subcategories-header-copy">
+            <span class="subcategories-title">Subcategories</span>
+            <span class="subcategories-subtitle">Add subcategories for this category (Optional)</span>
+          </div>
+        </div>
+        <mat-icon class="subcategories-chevron" aria-hidden="true">
+          {{ subcategoriesExpanded() ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+        </mat-icon>
+      </button>
+
+      @if (subcategoriesExpanded()) {
+        <div class="subcategories-body" formArrayName="subcategories">
+          @for (subGroup of subcategoryRows(); track $index; let i = $index) {
+            <div class="subcategory-row" [formGroupName]="i">
+              <div class="subcategory-field">
+                <label class="field-label" [for]="'subcategory-name-' + i">
+                  Subcategory Name <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  [id]="'subcategory-name-' + i"
+                  type="text"
+                  class="subcategory-input"
+                  [class.subcategory-input-invalid]="isSubcategoryNameMissing(subGroup)"
+                  formControlName="name" />
+                @if (isSubcategoryNameMissing(subGroup)) {
+                  <span class="subcategory-error" role="alert">Subcategory name is required.</span>
+                }
+              </div>
+
+              <div class="subcategory-field">
+                <label class="field-label" [for]="'subcategory-desc-' + i">Description</label>
+                <input
+                  [id]="'subcategory-desc-' + i"
+                  type="text"
+                  class="subcategory-input"
+                  formControlName="description" />
+              </div>
+
+              <button
+                type="button"
+                class="subcategory-delete-btn"
+                aria-label="Remove subcategory"
+                (click)="removeSubcategory(i)">
+                <mat-icon aria-hidden="true">delete_outline</mat-icon>
+              </button>
+            </div>
+          }
+
+          <button
+            type="button"
+            class="add-subcategory-btn"
+            (click)="addSubcategory()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            <span>{{ subcategoryControls.length > 0 ? 'Add Another Subcategory' : 'Add Subcategory' }}</span>
+          </button>
+        </div>
+      }
     </div>
 
     @if (errorMessage()) {
-      <div class="error-banner mt-4" role="alert">
-        <mat-icon class="shrink-0">error_outline</mat-icon>
+      <div class="error-banner" role="alert">
+        <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
         <span>{{ errorMessage() }}</span>
       </div>
     }
@@ -129,6 +198,7 @@
     <button
       mat-stroked-button
       type="button"
+      class="cancel-btn"
       [disabled]="loading()"
       (click)="cancel()">
       Cancel
@@ -136,13 +206,14 @@
 
     <button
       mat-flat-button
-      color="primary"
       type="submit"
       class="save-button"
       [disabled]="loading()">
-      <span class="inline-flex items-center gap-2">
+      <span class="save-button-content">
         @if (loading()) {
           <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon aria-hidden="true">save</mat-icon>
         }
         <span>{{ category ? 'Update Category' : 'Save Category' }}</span>
       </span>

@@ -9,7 +9,6 @@ import { CommonModule } from '@angular/common';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
@@ -53,7 +52,6 @@ export class ConfirmCategoryDeleteDialog {
     CommonModule,
     MatButtonModule,
     MatCardModule,
-    MatChipsModule,
     MatDialogModule,
     MatIconModule,
     MatProgressSpinnerModule,
@@ -118,7 +116,7 @@ export class CategoryList implements OnInit {
 
   private openCategoryDialog(category: Category | null): void {
     const dialogRef = this.dialog.open(CategoryForm, {
-      width: '580px',
+      width: '660px',
       maxWidth: '95vw',
       disableClose: true,
       data: { category }
@@ -158,7 +156,13 @@ export class CategoryList implements OnInit {
         imageContentType: category.imageContentType,
         isActive: false,
         createdBy: category.createdBy,
-        createdAt: category.createdAt
+        createdAt: category.createdAt,
+        subcategories: category.subcategories?.map(sub => ({
+          id: sub.id,
+          name: sub.name,
+          description: sub.description,
+          isActive: sub.isActive
+        }))
       };
 
       this.categoryApi.update(category.id, request).subscribe({

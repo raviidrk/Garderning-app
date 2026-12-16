@@ -14,11 +14,16 @@ export class AboutComponent implements OnInit {
   activeSection = signal<'story' | 'shipping' | 'refund' | 'privacy' | 'terms'>('story');
 
   ngOnInit(): void {
-    this.route.fragment.subscribe(fragment => {
-      if (fragment === 'shipping' || fragment === 'refund' || fragment === 'privacy' || fragment === 'terms') {
-        this.activeSection.set(fragment);
+    this.route.queryParamMap.subscribe(params => {
+      const section = params.get('section');
+      if (this.isPolicySection(section)) {
+        this.activeSection.set(section);
       }
     });
+  }
+
+  private isPolicySection(section: string | null): section is 'shipping' | 'refund' | 'privacy' | 'terms' {
+    return section === 'shipping' || section === 'refund' || section === 'privacy' || section === 'terms';
   }
 
   setSection(sec: 'story' | 'shipping' | 'refund' | 'privacy' | 'terms'): void {

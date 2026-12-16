@@ -1,18 +1,22 @@
 <div class="flex flex-col min-h-screen w-full overflow-x-hidden">
   <!-- Sticky Glassmorphic Header -->
-  <app-header></app-header>
+  @if (!isAdmin()) {
+    <app-header></app-header>
+  }
 
   <!-- Main Route Content -->
   <main class="flex-1">
     <router-outlet></router-outlet>
   </main>
 
-  <!-- Slide-in Mini Cart Drawer -->
-  <app-cart-drawer></app-cart-drawer>
+  @if (!isAdmin()) {
+    <!-- Slide-in Mini Cart Drawer -->
+    <app-cart-drawer></app-cart-drawer>
 
-  <!-- Floating WhatsApp Quick Support -->
-  <app-whatsapp-fab></app-whatsapp-fab>
+    <!-- Floating WhatsApp Quick Support -->
+    <app-whatsapp-fab></app-whatsapp-fab>
 
-  <!-- Brand Footer -->
-  <app-footer></app-footer>
+    <!-- Brand Footer -->
+    <app-footer></app-footer>
+  }
 </div>

@@ -27,9 +27,21 @@ export const routes: Routes = [
     title: 'Contact Us | Babu Organic Garden'
   },
   {
-    path: 'admin/categories',
-    loadComponent: () =>
-      import('./pages/MastersPage/category-list/category-list').then(m => m.CategoryList)
+    path: 'admin',
+    loadComponent: () => import('./pages/admin/admin-layout').then(m => m.AdminLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/admin/dashboard').then(m => m.AdminDashboard),
+        title: 'Dashboard | Babu Organic Garden'
+      },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import('./pages/MastersPage/category-list/category-list').then(m => m.CategoryList),
+        title: 'Categories | Babu Organic Garden'
+      }
+    ]
   },
   {
     path: '**',

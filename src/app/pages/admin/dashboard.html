@@ -1,0 +1,104 @@
+<div class="dashboard-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Store overview</p>
+      <h1>Dashboard</h1>
+      <p class="page-description">A quick look at your garden store and product catalog.</p>
+    </div>
+    <a class="primary-action" routerLink="/admin/categories">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      <span>Manage Categories</span>
+    </a>
+  </div>
+
+  <section class="summary-grid" aria-label="Store summary">
+    <article class="summary-card">
+      <div class="summary-top">
+        <span class="summary-icon green"><mat-icon aria-hidden="true">inventory_2</mat-icon></span>
+        <span class="summary-label">Catalog products</span>
+      </div>
+      <strong class="summary-value">{{ products().length }}</strong>
+      <span class="summary-detail">Products in your catalog</span>
+    </article>
+    <article class="summary-card">
+      <div class="summary-top">
+        <span class="summary-icon sage"><mat-icon aria-hidden="true">check_circle</mat-icon></span>
+        <span class="summary-label">Available products</span>
+      </div>
+      <strong class="summary-value">{{ inStockCount() }}</strong>
+      <span class="summary-detail">Currently marked in stock</span>
+    </article>
+    <article class="summary-card">
+      <div class="summary-top">
+        <span class="summary-icon amber"><mat-icon aria-hidden="true">inventory</mat-icon></span>
+        <span class="summary-label">Units in inventory</span>
+      </div>
+      <strong class="summary-value">{{ totalUnits() }}</strong>
+      <span class="summary-detail">Across all listed products</span>
+    </article>
+    <article class="summary-card">
+      <div class="summary-top">
+        <span class="summary-icon terracotta"><mat-icon aria-hidden="true">star</mat-icon></span>
+        <span class="summary-label">Average rating</span>
+      </div>
+      <strong class="summary-value">{{ averageRating() }}<small>/ 5</small></strong>
+      <span class="summary-detail">Based on product ratings</span>
+    </article>
+  </section>
+
+  <section class="inventory-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Product inventory</h2>
+        <p>Current availability across your catalog</p>
+      </div>
+      <span class="low-stock-indicator">
+        <mat-icon aria-hidden="true">warning_amber</mat-icon>
+        {{ lowStockCount() }} low stock
+      </span>
+    </div>
+
+    <div class="inventory-table-wrap">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Category</th>
+            <th scope="col">Price</th>
+            <th scope="col">Stock</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of featuredProducts(); track product.id) {
+            <tr>
+              <td>
+                <div class="product-cell">
+                  <img [src]="product.image" [alt]="product.name" />
+                  <span>{{ product.name }}</span>
+                </div>
+              </td>
+              <td>{{ product.categoryLabel }}</td>
+              <td>₹{{ product.price }}</td>
+              <td>{{ product.stockCount }} units</td>
+              <td>
+                <span class="status-pill" [class.out-of-stock]="!product.inStock">
+                  <span></span>{{ product.inStock ? 'In stock' : 'Out of stock' }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty-state" colspan="5">No products in the catalog yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <a class="category-link" routerLink="/admin/categories">
+      Browse product categories
+      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+    </a>
+  </section>
+</div>

@@ -1,0 +1,74 @@
+<div class="admin-shell">
+  <app-left-navigation #navigation />
+
+  @if (navigation.isOpen()) {
+    <button
+      class="sidebar-backdrop"
+      type="button"
+      aria-label="Close navigation"
+      (click)="navigation.close()">
+    </button>
+  }
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <button
+        class="mobile-menu-button"
+        type="button"
+        aria-label="Open navigation"
+        (click)="navigation.toggle()">
+        <mat-icon aria-hidden="true">menu</mat-icon>
+      </button>
+
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <div class="popover-anchor">
+          <button
+            class="icon-button notification-button"
+            type="button"
+            aria-label="Notifications"
+            [attr.aria-expanded]="notificationsOpen()"
+            (click)="notificationsOpen.update(open => !open); profileOpen.set(false)">
+            <mat-icon aria-hidden="true">notifications_none</mat-icon>
+            <span class="notification-dot"></span>
+          </button>
+          @if (notificationsOpen()) {
+            <div class="notification-popover">
+              <strong>Notifications</strong>
+              <p>You're all caught up.</p>
+            </div>
+          }
+        </div>
+
+        <div class="profile-anchor">
+          <button
+            class="profile-button"
+            type="button"
+            aria-label="Open profile menu"
+            [attr.aria-expanded]="profileOpen()"
+            (click)="profileOpen.update(open => !open); notificationsOpen.set(false)">
+            <span class="avatar">RK</span>
+            <span class="profile-name">Ranjith Kumar</span>
+            <mat-icon aria-hidden="true">expand_more</mat-icon>
+          </button>
+          @if (profileOpen()) {
+            <div class="profile-menu">
+              <div class="profile-menu-heading">
+                <strong>Ranjith Kumar</strong>
+                <span>Administrator</span>
+              </div>
+              <button type="button" class="sign-out-button" (click)="signOut()">
+                <mat-icon aria-hidden="true">logout</mat-icon>
+                <span>Sign out</span>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

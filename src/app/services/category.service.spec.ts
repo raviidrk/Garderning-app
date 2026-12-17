@@ -83,6 +83,32 @@ describe('CategoryService', () => {
     ]);
   });
 
+  it('should map string false active flags as inactive', () => {
+    service.getAll().subscribe(categories => {
+      expect(categories[0].isActive).toBe(false);
+      expect(categories[0].subcategories?.[0].isActive).toBe(false);
+    });
+
+    const req = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true&offset=0&limit=100'
+    );
+    req.flush([
+      {
+        id: 'CAT000001',
+        name: 'Garden Tools',
+        is_active: 'false',
+        subcategories: [
+          {
+            id: 'SUB000001',
+            category_id: 'CAT000001',
+            name: 'Hand Tools',
+            is_active: 'false'
+          }
+        ]
+      }
+    ]);
+  });
+
   it('should create a category with POST API payload including USR000001 and subcategories', () => {
     service
       .create({
@@ -206,6 +232,18 @@ describe('CategoryService', () => {
       created_at: '2026-12-12T20:35:54+05:30',
       updated_at: '2026-12-12T20:35:54+05:30'
     });
+  });
+
+  it('should delete a subcategory with the modified_by query parameter', () => {
+    service.deleteSubcategory('SUB000001', 'USR000001').subscribe();
+
+    const req = httpMock.expectOne(
+      request =>
+        request.url === 'http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001' &&
+        request.params.get('modified_by') === 'USR000001'
+    );
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null);
   });
 
   it('should update a category with PATCH /category/{category_id}', () => {

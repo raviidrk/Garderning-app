@@ -307,6 +307,13 @@
   box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.12);
 }
 
+.subcategory-input:disabled {
+  border-color: #d6e0d8;
+  color: #6b7b70;
+  background-color: #f3f6f4;
+  cursor: not-allowed;
+}
+
 .subcategory-input-invalid {
   border-color: #dc2626;
 }
@@ -316,7 +323,8 @@
   color: #dc2626;
 }
 
-.subcategory-delete-btn {
+.subcategory-delete-btn,
+.subcategory-activate-btn {
   width: 38px;
   height: 40px;
   margin-top: 24px;
@@ -325,22 +333,43 @@
   justify-content: center;
   padding: 0;
   border-radius: 8px;
-  border: 1px solid #fad2d2;
-  background-color: #fef0f0;
-  color: #dc2626;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.subcategory-delete-btn mat-icon {
+.subcategory-delete-btn {
+  border: 1px solid #fad2d2;
+  background-color: #fef0f0;
+  color: #dc2626;
+}
+
+.subcategory-activate-btn {
+  border: 1px solid #c5e6ca;
+  background-color: #e6f4e8;
+  color: #247a32;
+}
+
+.subcategory-delete-btn mat-icon,
+.subcategory-activate-btn mat-icon {
   width: 19px;
   height: 19px;
   font-size: 19px;
 }
 
-.subcategory-delete-btn:hover {
+.subcategory-delete-btn:hover:not(:disabled) {
   background-color: #fde2e2;
   border-color: #f5bcbc;
+}
+
+.subcategory-activate-btn:hover:not(:disabled) {
+  background-color: #d3ebd7;
+  border-color: #a9d8b0;
+}
+
+.subcategory-delete-btn:disabled,
+.subcategory-activate-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .add-subcategory-btn {
@@ -491,6 +520,12 @@
   color: #f4f4f5;
 }
 
+:host-context(.dark) .subcategory-input:disabled {
+  background-color: #202023;
+  border-color: #3f3f46;
+  color: #a1a1aa;
+}
+
 :host-context(.dark) .add-subcategory-btn {
   background-color: transparent;
   border-color: #4ade80;
@@ -501,6 +536,12 @@
   background-color: rgba(127, 29, 29, 0.35);
   border-color: rgba(185, 28, 28, 0.5);
   color: #fca5a5;
+}
+
+:host-context(.dark) .subcategory-activate-btn {
+  background-color: rgba(22, 101, 52, 0.35);
+  border-color: rgba(74, 222, 128, 0.35);
+  color: #86efac;
 }
 
 :host-context(.dark) .error-banner {
@@ -530,7 +571,8 @@
     gap: 10px;
   }
 
-  .subcategory-delete-btn {
+  .subcategory-delete-btn,
+  .subcategory-activate-btn {
     margin-top: 0;
     justify-self: end;
   }

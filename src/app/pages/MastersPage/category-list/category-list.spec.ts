@@ -67,6 +67,68 @@ describe('CategoryList', () => {
     expect(component.categories()[0].name).toBe('Vegetables');
     expect(component.categories()[1].isActive).toBe(false);
     expect(compiled.querySelector('button[aria-label="Change category status"]')).toBeNull();
+    expect(compiled.querySelector('button[aria-label="Activate category"]')).toBeTruthy();
+    const categoryRows = compiled.querySelectorAll('tr.category-row');
+    expect(
+      (categoryRows[0].querySelector('button[aria-label="Edit category"]') as HTMLButtonElement).disabled
+    ).toBe(false);
+    expect(
+      (categoryRows[1].querySelector('button[aria-label="Edit category"]') as HTMLButtonElement).disabled
+    ).toBe(true);
+  });
+
+  it('should filter categories by name or description on the client', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const search = compiled.querySelector('input[aria-label="Search categories"]') as HTMLInputElement;
+
+    search.value = 'fresh';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(compiled.querySelectorAll('tr.category-row').length).toBe(1);
+    expect(compiled.querySelector('.category-name')?.textContent?.trim()).toBe('Herbs');
+
+    search.value = 'not found';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(compiled.querySelectorAll('tr.category-row').length).toBe(0);
+    expect(compiled.querySelector('.empty-cell')?.textContent?.trim()).toBe(
+      'No categories match your search.'
+    );
+  });
+
+  it('should reactivate an inactive category and refresh the list', () => {
+    component.activateCategory(component.categories()[1]);
+
+    const patchReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000002');
+    expect(patchReq.request.method).toBe('PATCH');
+    expect(patchReq.request.body.is_active).toBe(true);
+    patchReq.flush({
+      id: 'CAT000002',
+      name: 'Herbs',
+      description: 'Fresh herbs',
+      image_data: '',
+      is_active: true
+    });
+
+    const reloadReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true&offset=0&limit=100'
+    );
+    reloadReq.flush([
+      {
+        id: 'CAT000001',
+        name: 'Vegetables',
+        is_active: true
+      },
+      {
+        id: 'CAT000002',
+        name: 'Herbs',
+        is_active: true
+      }
+    ]);
+
+    expect(component.categories()[1].isActive).toBe(true);
   });
 
   it('should soft delete active category by patching is_active to false', () => {

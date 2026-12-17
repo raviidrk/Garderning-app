@@ -103,7 +103,7 @@ export class CategoryForm implements OnInit, OnChanges {
 
   imagePreviewUrl = signal('');
 
-  subcategoriesExpanded = signal(true);
+  subcategoriesExpanded = signal(false);
 
   subcategoryRows = signal<SubcategoryFormGroup[]>([]);
 
@@ -132,12 +132,19 @@ export class CategoryForm implements OnInit, OnChanges {
   }
 
   private createSubcategoryGroup(subcategory?: Partial<Subcategory>): SubcategoryFormGroup {
-    return this.fb.nonNullable.group({
+    const group = this.fb.nonNullable.group({
       id: [subcategory?.id ?? ''],
       name: [subcategory?.name ?? '', Validators.maxLength(100)],
       description: [subcategory?.description ?? '', Validators.maxLength(500)],
       isActive: [subcategory?.isActive ?? true]
     });
+
+    if (!group.controls.isActive.value) {
+      group.controls.name.disable();
+      group.controls.description.disable();
+    }
+
+    return group;
   }
 
   ngOnInit(): void {
@@ -164,7 +171,7 @@ export class CategoryForm implements OnInit, OnChanges {
       this.subcategoryControls.push(this.createSubcategoryGroup());
     }
     this.syncSubcategoryRows();
-    this.subcategoriesExpanded.set(true);
+    this.subcategoriesExpanded.set(this.category !== null);
 
     if (this.category) {
       const preview = this.category.imageUrl ?? '';
@@ -218,6 +225,18 @@ export class CategoryForm implements OnInit, OnChanges {
 
   removeSubcategory(index: number): void {
     this.subcategoryControls.removeAt(index);
+    this.syncSubcategoryRows();
+  }
+
+  activateSubcategory(index: number): void {
+    const subcategory = this.subcategoryControls.at(index);
+    if (!subcategory || subcategory.controls.isActive.value || this.loading()) {
+      return;
+    }
+
+    subcategory.controls.isActive.setValue(true);
+    subcategory.controls.name.enable();
+    subcategory.controls.description.enable();
     this.syncSubcategoryRows();
   }
 
@@ -276,7 +295,7 @@ export class CategoryForm implements OnInit, OnChanges {
   submit(): void {
     const rawValue = this.form.getRawValue();
     const missingSubcategoryName = rawValue.subcategories.some(
-      sub => !sub.name.trim() && Boolean(sub.description.trim())
+      sub => sub.isActive && !sub.name.trim() && Boolean(sub.description.trim())
     );
 
     if (this.form.invalid || missingSubcategoryName || this.loading()) {

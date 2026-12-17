@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  computed,
   inject,
   signal
 } from '@angular/core';
@@ -23,6 +24,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Category } from '../../../models/category.model';
 import { CATEGORY_API } from '../../../services/category-api';
 import { CategoryForm } from '../category-form/category-form';
+import { SubcategoryList } from '../subcategory-list/subcategory-list';
 
 @Component({
   selector: 'app-confirm-delete-dialog',
@@ -36,10 +38,31 @@ import { CategoryForm } from '../category-form/category-form';
       </p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-stroked-button type="button" [mat-dialog-close]="false">Cancel</button>
-      <button mat-flat-button color="warn" type="button" [mat-dialog-close]="true">Delete</button>
+      <button mat-stroked-button class="cancel-delete-button" type="button" [mat-dialog-close]="false">Cancel</button>
+      <button mat-flat-button class="confirm-delete-button" type="button" [mat-dialog-close]="true">Delete</button>
     </mat-dialog-actions>
-  `
+  `,
+  styles: [`
+    .mat-mdc-outlined-button.cancel-delete-button {
+      color: #008000;
+      background-color: #c5e6ca;
+      border: #c5e6ca;
+    }
+    .mat-mdc-outlined-button.cancel-delete-button:hover {
+      transform: translateY(-1px);
+      background: #1b4332;
+      color: #fff;
+    }
+    .mat-mdc-unelevated-button.confirm-delete-button {
+      background-color: #2d6a4f;
+      color: #fff;
+    }
+    .mat-mdc-unelevated-button.confirm-delete-button:hover {
+      transform: translateY(-1px);
+      background: #1b4332;
+      color: #fff;
+    }
+  `]
 })
 export class ConfirmCategoryDeleteDialog {
   readonly data = inject<{ name: string }>(MAT_DIALOG_DATA);
@@ -79,7 +102,23 @@ export class CategoryList implements OnInit {
 
   categories = signal<Category[]>([]);
 
+  searchTerm = signal('');
+
+  filteredCategories = computed(() => {
+    const search = this.searchTerm().trim().toLowerCase();
+    if (!search) {
+      return this.categories();
+    }
+
+    return this.categories().filter(category =>
+      category.name.toLowerCase().includes(search) ||
+      category.description?.toLowerCase().includes(search)
+    );
+  });
+
   loading = signal(false);
+
+  activatingCategoryId = signal<string | null>(null);
 
   errorMessage = signal('');
 
@@ -110,8 +149,49 @@ export class CategoryList implements OnInit {
     this.openCategoryDialog(null);
   }
 
+  setSearch(event: Event): void {
+    this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
+  openSubcategoryList(): void {
+    const dialogRef = this.dialog.open(SubcategoryList, {
+      width: '900px',
+      maxWidth: '95vw',
+      maxHeight: '90vh'
+    });
+
+    dialogRef.afterClosed().subscribe(() => this.loadCategories());
+  }
+
   editCategory(category: Category): void {
+    if (!category.isActive) {
+      return;
+    }
+
     this.openCategoryDialog(category);
+  }
+
+  activateCategory(category: Category): void {
+    if (category.isActive || this.activatingCategoryId()) {
+      return;
+    }
+
+    this.activatingCategoryId.set(category.id);
+    this.categoryApi.update(category.id, { ...category, isActive: true }).subscribe({
+      next: () => {
+        this.activatingCategoryId.set(null);
+        this.loadCategories();
+        this.snackBar.open(
+          `Category "${category.name}" activated.`,
+          'Dismiss',
+          { duration: 3000 }
+        );
+      },
+      error: error => {
+        this.activatingCategoryId.set(null);
+        this.errorMessage.set(error.message);
+      }
+    });
   }
 
   private openCategoryDialog(category: Category | null): void {
@@ -142,6 +222,7 @@ export class CategoryList implements OnInit {
     const dialogRef = this.dialog.open(ConfirmCategoryDeleteDialog, {
       width: '400px',
       maxWidth: '95vw',
+      autoFocus: 'dialog',
       data: { name: category.name }
     });
 

@@ -36,10 +36,13 @@ describe('CategoryForm', () => {
     expect(compiled.querySelector('mat-slide-toggle')).toBeNull();
     expect(compiled.querySelector('.subcategories-section')).toBeTruthy();
     expect(component.subcategoryControls.length).toBe(1);
+    expect(component.subcategoriesExpanded()).toBe(false);
+    expect(compiled.querySelector('.subcategories-body')).toBeNull();
 
     component.addSubcategory();
     fixture.detectChanges();
     expect(component.subcategoryControls.length).toBe(2);
+    expect(component.subcategoriesExpanded()).toBe(true);
 
     component.removeSubcategory(1);
     fixture.detectChanges();
@@ -146,5 +149,51 @@ describe('CategoryForm', () => {
     fixture.detectChanges();
 
     expect(component.errorMessage()).toContain('subcategory name');
+  });
+
+  it('should disable inactive subcategory fields and offer activation', () => {
+    component.category = {
+      id: 'CAT000001',
+      name: 'Garden Tools',
+      isActive: true,
+      createdAt: '2026-12-16T18:08:49.171Z',
+      subcategories: [
+        {
+          id: 'SUB000001',
+          name: 'Inactive Tools',
+          description: 'Unavailable tools',
+          isActive: false
+        }
+      ]
+    };
+
+    component.ngOnChanges({
+      category: {
+        currentValue: component.category,
+        previousValue: null,
+        firstChange: false,
+        isFirstChange: () => false
+      }
+    });
+    fixture.detectChanges();
+
+    const subcategory = component.subcategoryControls.at(0);
+    expect(subcategory.controls.name.disabled).toBe(true);
+    expect(subcategory.controls.description.disabled).toBe(true);
+    expect(
+      (fixture.nativeElement.querySelector(
+        'button[aria-label="Activate subcategory"]'
+      ) as HTMLButtonElement).disabled
+    ).toBe(false);
+    expect(fixture.nativeElement.querySelector('button[aria-label="Remove subcategory"]')).toBeNull();
+
+    component.activateSubcategory(0);
+    fixture.detectChanges();
+
+    expect(subcategory.controls.isActive.value).toBe(true);
+    expect(subcategory.controls.name.enabled).toBe(true);
+    expect(subcategory.controls.description.enabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('button[aria-label="Activate subcategory"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('button[aria-label="Remove subcategory"]')).toBeTruthy();
   });
 });

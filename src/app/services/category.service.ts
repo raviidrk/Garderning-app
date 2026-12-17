@@ -28,7 +28,8 @@ interface CategoryCollectionResponse {
 })
 export class CategoryService implements CategoryApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://192.168.1.6:8000/api/v1.0/category';
+  private readonly apiUrl = 'http://192.168.1.6:8000/api/v1.0';
+  private readonly baseUrl = `${this.apiUrl}/category`;
   private readonly defaultUserId = 'USR000001';
 
   getAll(query?: CategoryQuery): Observable<Category[]> {
@@ -100,6 +101,13 @@ export class CategoryService implements CategoryApi {
   delete(id: string): Observable<void> {
     return this.http
       .delete<void>(`${this.baseUrl}/${encodeURIComponent(id)}`)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
+  }
+
+  deleteSubcategory(id: string, modifiedBy: string): Observable<void> {
+    const params = new HttpParams().set('modified_by', modifiedBy);
+    return this.http
+      .delete<void>(`${this.apiUrl}/subcategory/${encodeURIComponent(id)}`, { params })
       .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
   }
 
@@ -195,7 +203,7 @@ export class CategoryService implements CategoryApi {
       imageUrl: resolved.imageUrl,
       imageData: resolved.imageData,
       imageContentType: resolved.imageContentType,
-      isActive: dto.is_active ?? dto.isActive ?? true,
+      isActive: this.mapIsActive(dto.is_active ?? dto.isActive),
       createdBy: dto.created_by ?? undefined,
       modifiedBy: dto.modified_by ?? undefined,
       createdAt: dto.created_at ?? dto.createdAt ?? '',
@@ -216,7 +224,7 @@ export class CategoryService implements CategoryApi {
         categoryId: item.category_id ?? item.categoryId ?? undefined,
         name: item.name,
         description: item.description ?? undefined,
-        isActive: item.is_active ?? item.isActive ?? true,
+        isActive: this.mapIsActive(item.is_active ?? item.isActive),
         createdBy: item.created_by ?? undefined,
         modifiedBy: item.modified_by ?? undefined,
         createdAt: item.created_at ?? undefined,
@@ -241,6 +249,28 @@ export class CategoryService implements CategoryApi {
         description: sub.description?.trim() || undefined,
         isActive: sub.isActive ?? true
       }));
+  }
+
+  private mapIsActive(value: unknown): boolean {
+    if (typeof value === 'boolean') {
+      return value;
+    }
+
+    if (typeof value === 'number') {
+      return value !== 0;
+    }
+
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      if (['false', '0', 'inactive', 'no', ''].includes(normalized)) {
+        return false;
+      }
+      if (['true', '1', 'active', 'yes'].includes(normalized)) {
+        return true;
+      }
+    }
+
+    return true;
   }
 
   private toSubcategoryPayloads(subcategories?: SubcategoryRequest[]): SubcategoryApiPayload[] {

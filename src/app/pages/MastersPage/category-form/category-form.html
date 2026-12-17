@@ -164,13 +164,26 @@
                   formControlName="description" />
               </div>
 
-              <button
-                type="button"
-                class="subcategory-delete-btn"
-                aria-label="Remove subcategory"
-                (click)="removeSubcategory(i)">
-                <mat-icon aria-hidden="true">delete_outline</mat-icon>
-              </button>
+              @if (subGroup.controls.isActive.value) {
+                <button
+                  type="button"
+                  class="subcategory-delete-btn"
+                  aria-label="Remove subcategory"
+                  [disabled]="loading()"
+                  (click)="removeSubcategory(i)">
+                  <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="subcategory-activate-btn"
+                  aria-label="Activate subcategory"
+                  title="Activate subcategory"
+                  [disabled]="loading()"
+                  (click)="activateSubcategory(i)">
+                  <mat-icon aria-hidden="true">check_circle</mat-icon>
+                </button>
+              }
             </div>
           }
 

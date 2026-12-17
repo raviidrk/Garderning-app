@@ -1,0 +1,178 @@
+<div class="subcategory-dialog">
+  <header class="subcategory-dialog-header">
+    <div class="dialog-title-group">
+      <mat-icon class="dialog-title-icon" aria-hidden="true">eco</mat-icon>
+      <h2 class="subcategory-dialog-title">All Subcategories</h2>
+    </div>
+    <button
+      mat-icon-button
+      type="button"
+      class="dialog-close-btn"
+      aria-label="Close dialog"
+      (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <section class="subcategory-dialog-content">
+    <div class="subcategory-tools">
+      <label class="search-control">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          aria-label="Search subcategories"
+          placeholder="Search subcategories..."
+          [value]="searchTerm()"
+          (input)="setSearch($event)" />
+      </label>
+
+      <label class="category-filter">
+        <span>Category Filter:</span>
+        <select
+          aria-label="Filter by category"
+          [value]="selectedCategoryId()"
+          (change)="setCategory($event)">
+          <option value="">All Categories</option>
+          @for (category of categoryOptions(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="error-banner" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ errorMessage() }}</span>
+        <button mat-button type="button" (click)="loadCategories()">Retry</button>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="34"></mat-spinner>
+        <span>Loading subcategories...</span>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="subcategory-table">
+          <thead>
+            <tr>
+              <th class="image-column">Image</th>
+              <th>Subcategory Name</th>
+              <th>Category</th>
+              <th class="status-column">Status</th>
+              <th class="actions-column">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of visibleRows(); track trackById($index, row)) {
+              <tr>
+                <td class="image-column">
+                  @if (row.category.imageUrl) {
+                    <img [src]="row.category.imageUrl" [alt]="row.category.name" class="subcategory-image" />
+                  } @else {
+                    <span class="subcategory-image-placeholder" aria-hidden="true">
+                      <mat-icon>image</mat-icon>
+                    </span>
+                  }
+                </td>
+                <td>
+                  <span class="subcategory-name">{{ row.name }}</span>
+                  @if (row.description) {
+                    <span class="subcategory-description">{{ row.description }}</span>
+                  }
+                </td>
+                <td>
+                  <span class="category-badge">
+                    <mat-icon aria-hidden="true">eco</mat-icon>
+                    {{ row.category.name }}
+                  </span>
+                </td>
+                <td class="status-column">
+                  <span
+                    class="status-badge"
+                    [class.status-active]="row.isActive"
+                    [class.status-inactive]="!row.isActive">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    {{ row.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="actions-column">
+                  <div class="actions-group">
+                    @if (!row.isActive) {
+                      <button
+                        type="button"
+                        class="action-btn action-btn-activate"
+                        aria-label="Activate subcategory"
+                        title="Activate subcategory"
+                        [disabled]="!row.id || !!deletingId() || !!activatingId()"
+                        (click)="activateSubcategory(row)">
+                        @if (activatingId() === row.id) {
+                          <mat-spinner diameter="18"></mat-spinner>
+                        } @else {
+                          <mat-icon aria-hidden="true">check_circle</mat-icon>
+                        }
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="action-btn action-btn-edit"
+                      aria-label="Edit category"
+                      [title]="row.isActive ? 'Edit category' : 'Inactive subcategory'"
+                      [disabled]="!row.isActive || !!deletingId() || !!activatingId()"
+                      (click)="editCategory(row)">
+                      <mat-icon aria-hidden="true">edit</mat-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn action-btn-delete"
+                      aria-label="Delete subcategory"
+                      [title]="row.isActive ? 'Delete subcategory' : 'Inactive subcategory'"
+                      [disabled]="!row.id || !row.isActive || !!deletingId() || !!activatingId()"
+                      (click)="deleteSubcategory(row)">
+                      @if (deletingId() === row.id) {
+                        <mat-spinner diameter="18"></mat-spinner>
+                      } @else {
+                        <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                      }
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty-state" colspan="5">
+                  {{ searchTerm() || selectedCategoryId() ? 'No matching subcategories found.' : 'No subcategories found.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <footer class="subcategory-dialog-footer">
+      <span>Showing {{ firstVisible() }}–{{ lastVisible() }} of {{ filteredRows().length }}</span>
+      <nav class="pagination" aria-label="Subcategory pages">
+        <button
+          type="button"
+          class="page-button"
+          aria-label="Previous page"
+          [disabled]="pageIndex() === 0 || loading()"
+          (click)="changePage(-1)">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span class="page-number">{{ pageIndex() + 1 }}</span>
+        <button
+          type="button"
+          class="page-button"
+          aria-label="Next page"
+          [disabled]="pageIndex() >= totalPages() - 1 || loading()"
+          (click)="changePage(1)">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </nav>
+    </footer>
+  </section>
+</div>

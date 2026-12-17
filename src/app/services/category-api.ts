@@ -29,6 +29,8 @@ export interface CategoryApi {
   ): Observable<Category>;
 
   delete(id: string): Observable<void>;
+
+  deleteSubcategory(id: string, modifiedBy: string): Observable<void>;
 }
 
 export const CATEGORY_API =

@@ -24,7 +24,7 @@
   height: 30px;
   margin-top: 2px;
   font-size: 30px;
-  color: #2e7d32;
+  color: #2d6a4f;
 }
 
 .page-title {
@@ -45,25 +45,24 @@
 
 .add-category-btn {
   display: inline-flex;
+  min-height: 43px;
   align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 0 18px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(45, 122, 54, 0.22);
-  --mdc-filled-button-container-color: #2d7a36;
-  --mdc-filled-button-label-text-color: #ffffff;
-  --mdc-filled-button-container-shape: 10px;
-  --mat-button-filled-container-color: #2d7a36;
-  --mat-button-filled-label-text-color: #ffffff;
-  --mat-button-filled-container-shape: 10px;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 9px;
+  color: #fff;
+  background: #2d6a4f;
+  box-shadow: 0 5px 14px rgba(45, 106, 79, 0.17);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 140ms ease, transform 140ms ease;
 }
 
 .add-category-btn:hover {
-  --mdc-filled-button-container-color: #23632b;
-  --mat-button-filled-container-color: #23632b;
+  transform: translateY(-1px);
+  background: #1b4332;
 }
 
 .error-banner {

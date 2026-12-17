@@ -40,6 +40,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/MastersPage/category-list/category-list').then(m => m.CategoryList),
         title: 'Categories | Babu Organic Garden'
+      },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./pages/MastersPage/product-list/product-list').then(m => m.ProductList),
+        title: 'Products | Babu Organic Garden'
       }
     ]
   },

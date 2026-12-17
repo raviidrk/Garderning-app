@@ -1,0 +1,266 @@
+<div class="product-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-title-group">
+      <mat-icon class="page-title-icon" aria-hidden="true">eco</mat-icon>
+      <div>
+        <h1 class="page-title">Products</h1>
+        <p class="page-subtitle">Manage your products</p>
+      </div>
+    </div>
+
+    <div class="page-header-actions">
+      <button
+        type="button"
+        class="add-product-btn"
+        (click)="addProduct()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        <span>Add Product</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="product-toolbar">
+    <label class="product-search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        aria-label="Search products"
+        placeholder="Search products..."
+        [value]="searchTerm()"
+        (input)="setSearch($event)" />
+    </label>
+
+    <div class="product-filters">
+      <div class="filter-select-wrap">
+        <select
+          class="filter-select"
+          aria-label="Filter by category"
+          [value]="selectedCategory()"
+          (change)="setCategory($event)">
+          <option value="">All Categories</option>
+          @for (category of categoryOptions(); track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+        <mat-icon class="filter-chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+
+      <div class="filter-select-wrap">
+        <select
+          class="filter-select"
+          aria-label="Filter by subcategory"
+          [value]="selectedSubcategory()"
+          (change)="setSubcategory($event)">
+          <option value="">All Subcategories</option>
+          @for (subcategory of subcategoryOptions(); track subcategory) {
+            <option [value]="subcategory">{{ subcategory }}</option>
+          }
+        </select>
+        <mat-icon class="filter-chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+
+      <div class="filter-select-wrap">
+        <select
+          class="filter-select"
+          aria-label="Filter by status"
+          [value]="selectedStatus()"
+          (change)="setStatus($event)">
+          <option value="">All Status</option>
+          @for (status of statusOptions; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+        <mat-icon class="filter-chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <div class="error-content">
+        <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Dismiss error"
+        (click)="errorMessage.set('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+
+  <!-- Product Table Card -->
+  <mat-card appearance="outlined" class="product-card">
+    @if (loading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p class="loading-text">Loading products...</p>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table
+          mat-table
+          [dataSource]="visibleProducts()"
+          [trackBy]="trackById"
+          class="product-table">
+
+          <!-- Name Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef class="product-header-cell col-name">
+              Name
+            </th>
+            <td mat-cell *matCellDef="let product" class="product-cell col-name">
+              <div class="product-name">{{ product.name }}</div>
+            </td>
+          </ng-container>
+
+          <!-- Category Column -->
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef class="product-header-cell col-category">
+              Category
+            </th>
+            <td mat-cell *matCellDef="let product" class="product-cell col-category">
+              <span class="product-meta">{{ product.category }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Sub Category Column -->
+          <ng-container matColumnDef="subCategory">
+            <th mat-header-cell *matHeaderCellDef class="product-header-cell col-subcategory">
+              Sub Category
+            </th>
+            <td mat-cell *matCellDef="let product" class="product-cell col-subcategory">
+              <span class="product-meta">{{ product.subCategory }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef class="product-header-cell col-status">
+              Status
+            </th>
+            <td mat-cell *matCellDef="let product" class="product-cell col-status">
+              <span
+                class="status-badge"
+                [class.status-active]="product.status === 'Active'"
+                [class.status-draft]="product.status === 'Draft'"
+                [class.status-archived]="product.status === 'Archived'">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>{{ product.status }}</span>
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- No. of Variants Column -->
+          <ng-container matColumnDef="variantCount">
+            <th mat-header-cell *matHeaderCellDef class="product-header-cell col-variants">
+              No. of Variants
+            </th>
+            <td mat-cell *matCellDef="let product" class="product-cell col-variants">
+              <span class="variant-count">{{ product.variantCount }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="product-header-cell col-actions">
+              Actions
+            </th>
+            <td mat-cell *matCellDef="let product" class="product-cell col-actions">
+              <div class="actions-group">
+                <button
+                  type="button"
+                  class="action-btn action-btn-view"
+                  matTooltip="View"
+                  aria-label="View product"
+                  (click)="viewProduct(product)">
+                  <mat-icon aria-hidden="true">visibility</mat-icon>
+                </button>
+
+                <button
+                  type="button"
+                  class="action-btn action-btn-edit"
+                  matTooltip="Edit"
+                  aria-label="Edit product"
+                  (click)="editProduct(product)">
+                  <mat-icon aria-hidden="true">edit</mat-icon>
+                </button>
+
+                <button
+                  type="button"
+                  class="action-btn action-btn-delete"
+                  matTooltip="Delete"
+                  aria-label="Delete product"
+                  (click)="deleteProduct(product)">
+                  <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns" class="product-header-row"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="product-row"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="empty-cell" [attr.colspan]="displayedColumns.length">
+              {{ hasActiveFilters() ? 'No products match your search or filters.' : 'No products found.' }}
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        <span class="table-summary">
+          Showing {{ firstVisible() }}–{{ lastVisible() }} of {{ filteredProducts().length }} products
+        </span>
+
+        <nav class="pagination" aria-label="Product pages">
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Previous page"
+            [disabled]="pageIndex() === 0"
+            (click)="changePage(-1)">
+            <mat-icon aria-hidden="true">chevron_left</mat-icon>
+          </button>
+
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              class="page-number"
+              [class.active]="pageIndex() === page - 1"
+              [attr.aria-current]="pageIndex() === page - 1 ? 'page' : null"
+              (click)="goToPage(page - 1)">
+              {{ page }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Next page"
+            [disabled]="pageIndex() >= totalPages() - 1"
+            (click)="changePage(1)">
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        </nav>
+      </footer>
+    }
+  </mat-card>
+
+  <!-- Product Info Banner -->
+  <div class="info-banner" role="note">
+    <span class="info-icon-wrap" aria-hidden="true">
+      <mat-icon>info</mat-icon>
+    </span>
+    <div class="info-copy">
+      <strong class="info-title">Product Info</strong>
+      <p class="info-text">You can manage product details, variants and status from this page.</p>
+    </div>
+  </div>
+</div>

@@ -16,9 +16,10 @@
   height: 74px;
   align-items: center;
   justify-content: space-between;
-  padding: 0 34px;
+  padding: 0 12px;
+  margin: 0 10px;
   border-bottom: 1px solid #e8eee9;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(251, 249, 244, 0.88);
   backdrop-filter: blur(12px);
 }
 

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import {
@@ -8,21 +8,20 @@ import {
   MatDialogModule
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTableModule } from '@angular/material/table';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-export type ProductStatus = 'Active' | 'Draft' | 'Archived';
+import {
+  ProductApiItem,
+  ProductApiService,
+  ProductApiStatus
+} from '../../../services/product-api.service';
 
-export interface ProductListItem {
-  id: string;
-  name: string;
-  category: string;
-  subCategory: string;
-  status: ProductStatus;
-  variantCount: number;
-}
+export type ProductStatus = ProductApiStatus;
+export type ProductListItem = ProductApiItem;
 
 @Component({
   selector: 'app-confirm-product-delete-dialog',
@@ -66,57 +65,6 @@ export class ConfirmProductDeleteDialog {
   readonly data = inject<{ name: string }>(MAT_DIALOG_DATA);
 }
 
-const INITIAL_PRODUCTS: ProductListItem[] = [
-  {
-    id: 'PRD000001',
-    name: 'Money Plant',
-    category: 'Plants',
-    subCategory: 'Indoor Plants',
-    status: 'Active',
-    variantCount: 3
-  },
-  {
-    id: 'PRD000002',
-    name: 'Rose Plant',
-    category: 'Plants',
-    subCategory: 'Flower Pots',
-    status: 'Draft',
-    variantCount: 4
-  },
-  {
-    id: 'PRD000003',
-    name: 'Garden Trowel',
-    category: 'Garden Tools',
-    subCategory: 'Hand Tools',
-    status: 'Active',
-    variantCount: 2
-  },
-  {
-    id: 'PRD000004',
-    name: 'Terracotta Pot',
-    category: 'Pots & Planters',
-    subCategory: 'Pots',
-    status: 'Archived',
-    variantCount: 5
-  },
-  {
-    id: 'PRD000005',
-    name: 'Tomato Seeds',
-    category: 'Seeds & Bulbs',
-    subCategory: 'Vegetable Seeds',
-    status: 'Active',
-    variantCount: 3
-  },
-  {
-    id: 'PRD000006',
-    name: 'Solar Lantern',
-    category: 'Garden Decor',
-    subCategory: 'Lighting',
-    status: 'Draft',
-    variantCount: 2
-  }
-];
-
 @Component({
   selector: 'app-product-list',
   standalone: true,
@@ -126,6 +74,7 @@ const INITIAL_PRODUCTS: ProductListItem[] = [
     MatCardModule,
     MatDialogModule,
     MatIconModule,
+    MatPaginatorModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MatTableModule,
@@ -134,11 +83,13 @@ const INITIAL_PRODUCTS: ProductListItem[] = [
   templateUrl: './product-list.html',
   styleUrl: './product-list.css'
 })
-export class ProductList {
+export class ProductList implements OnInit {
+  private readonly productApi = inject(ProductApiService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
   readonly displayedColumns: string[] = [
+    'image',
     'name',
     'category',
     'subCategory',
@@ -148,9 +99,10 @@ export class ProductList {
   ];
 
   readonly statusOptions: ProductStatus[] = ['Active', 'Draft', 'Archived'];
-  readonly pageSize = 6;
+  readonly dataSource = new MatTableDataSource<ProductListItem>([]);
+  readonly paginator = viewChild(MatPaginator);
 
-  readonly products = signal<ProductListItem[]>(INITIAL_PRODUCTS);
+  readonly products = signal<ProductListItem[]>([]);
   readonly loading = signal(false);
   readonly errorMessage = signal('');
 
@@ -158,10 +110,42 @@ export class ProductList {
   readonly selectedCategory = signal('');
   readonly selectedSubcategory = signal('');
   readonly selectedStatus = signal('');
-  readonly pageIndex = signal(0);
+
+  constructor() {
+    effect(() => {
+      this.dataSource.data = this.filteredProducts();
+    });
+
+    effect(() => {
+      const paginator = this.paginator();
+      if (paginator) {
+        this.dataSource.paginator = paginator;
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadProducts();
+  }
+
+  loadProducts(): void {
+    this.loading.set(true);
+    this.errorMessage.set('');
+
+    this.productApi.getAll(false).subscribe({
+      next: items => {
+        this.products.set(items);
+        this.loading.set(false);
+      },
+      error: error => {
+        this.errorMessage.set(error.message);
+        this.loading.set(false);
+      }
+    });
+  }
 
   readonly categoryOptions = computed(() =>
-    Array.from(new Set(this.products().map(product => product.category)))
+    Array.from(new Set(this.products().map(product => product.category).filter(Boolean)))
   );
 
   readonly subcategoryOptions = computed(() => {
@@ -170,7 +154,7 @@ export class ProductList {
       ? this.products().filter(product => product.category === category)
       : this.products();
 
-    return Array.from(new Set(scopedProducts.map(product => product.subCategory)));
+    return Array.from(new Set(scopedProducts.map(product => product.subCategory).filter(Boolean)));
   });
 
   readonly filteredProducts = computed(() => {
@@ -201,27 +185,6 @@ export class ProductList {
     });
   });
 
-  readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.filteredProducts().length / this.pageSize))
-  );
-
-  readonly pageNumbers = computed(() =>
-    Array.from({ length: this.totalPages() }, (_, index) => index + 1)
-  );
-
-  readonly visibleProducts = computed(() => {
-    const start = this.pageIndex() * this.pageSize;
-    return this.filteredProducts().slice(start, start + this.pageSize);
-  });
-
-  readonly firstVisible = computed(() =>
-    this.filteredProducts().length ? this.pageIndex() * this.pageSize + 1 : 0
-  );
-
-  readonly lastVisible = computed(() =>
-    Math.min((this.pageIndex() + 1) * this.pageSize, this.filteredProducts().length)
-  );
-
   readonly hasActiveFilters = computed(() =>
     Boolean(
       this.searchTerm().trim() ||
@@ -233,7 +196,7 @@ export class ProductList {
 
   setSearch(event: Event): void {
     this.searchTerm.set((event.target as HTMLInputElement).value);
-    this.pageIndex.set(0);
+    this.dataSource.paginator?.firstPage();
   }
 
   setCategory(event: Event): void {
@@ -242,26 +205,17 @@ export class ProductList {
     if (this.selectedSubcategory() && !this.subcategoryOptions().includes(this.selectedSubcategory())) {
       this.selectedSubcategory.set('');
     }
-    this.pageIndex.set(0);
+    this.dataSource.paginator?.firstPage();
   }
 
   setSubcategory(event: Event): void {
     this.selectedSubcategory.set((event.target as HTMLSelectElement).value);
-    this.pageIndex.set(0);
+    this.dataSource.paginator?.firstPage();
   }
 
   setStatus(event: Event): void {
     this.selectedStatus.set((event.target as HTMLSelectElement).value);
-    this.pageIndex.set(0);
-  }
-
-  changePage(offset: number): void {
-    this.goToPage(this.pageIndex() + offset);
-  }
-
-  goToPage(index: number): void {
-    const clamped = Math.max(0, Math.min(index, this.totalPages() - 1));
-    this.pageIndex.set(clamped);
+    this.dataSource.paginator?.firstPage();
   }
 
   addProduct(): void {
@@ -298,7 +252,6 @@ export class ProductList {
       }
 
       this.products.update(items => items.filter(item => item.id !== product.id));
-      this.pageIndex.update(index => Math.min(index, this.totalPages() - 1));
       this.snackBar.open(`Product "${product.name}" deleted.`, 'Dismiss', {
         duration: 3000
       });

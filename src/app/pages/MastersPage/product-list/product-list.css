@@ -256,6 +256,31 @@
   font-family: var(--font-sans);
 }
 
+.col-image {
+  width: 96px;
+}
+
+.product-thumbnail {
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #e5ebe6;
+}
+
+.product-placeholder {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  border: 1px solid #e5ebe6;
+  background-color: #f3f6f4;
+  color: #6c7d71;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .col-name {
   min-width: 190px;
 }
@@ -415,103 +440,14 @@
   color: #6b7b70;
 }
 
-/* Footer & Pagination */
-.table-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 22px;
+/* Paginator */
+.product-paginator {
   border-top: 1px solid #edf2ee;
   background-color: #ffffff;
-}
-
-.table-summary {
-  font-size: 13px;
   color: #5b6b61;
-}
-
-.pagination {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.page-button,
-.page-number {
-  display: inline-flex;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 8px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #dce4dd;
-  border-radius: 7px;
-  background: #ffffff;
-  color: #2d6a4f;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.page-button:hover:not(:disabled),
-.page-number:hover:not(.active) {
-  background: #f0f8f1;
-}
-
-.page-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.page-number.active {
-  border-color: #2d6a4f;
-  color: #ffffff;
-  background: #2d6a4f;
-}
-
-/* Info Banner */
-.info-banner {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
-  border-radius: 12px;
-  border: 1px solid #d5ebd8;
-  background-color: #eef8ef;
-}
-
-.info-icon-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #2d7a36;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.info-icon-wrap mat-icon {
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
-}
-
-.info-title {
-  display: block;
-  font-size: 14px;
-  font-weight: 700;
-  color: #1b4332;
-}
-
-.info-text {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: #3f5747;
+  --mat-paginator-container-background-color: #ffffff;
+  --mat-paginator-container-text-color: #5b6b61;
+  --mat-paginator-enabled-icon-color: #2d6a4f;
 }
 
 /* Dark theme support */
@@ -523,8 +459,7 @@
 
 :host-context(.dark) .page-subtitle,
 :host-context(.dark) .loading-text,
-:host-context(.dark) .empty-cell,
-:host-context(.dark) .table-summary {
+:host-context(.dark) .empty-cell {
   color: #a1a1aa;
 }
 
@@ -546,7 +481,7 @@
 :host-context(.dark) .product-card,
 :host-context(.dark) .product-table,
 :host-context(.dark) .product-row,
-:host-context(.dark) .table-footer {
+:host-context(.dark) .product-paginator {
   background-color: #18181b;
   border-color: #27272a;
   --mdc-outlined-card-container-color: #18181b;
@@ -555,6 +490,9 @@
   --mat-card-outlined-outline-color: #27272a;
   --mat-table-background-color: #18181b;
   --mat-table-row-item-outline-color: #27272a;
+  --mat-paginator-container-background-color: #18181b;
+  --mat-paginator-container-text-color: #a1a1aa;
+  --mat-paginator-enabled-icon-color: #e4e4e7;
 }
 
 :host-context(.dark) .product-header-row,
@@ -570,6 +508,16 @@
 
 :host-context(.dark) .product-cell {
   border-bottom-color: #27272a;
+}
+
+:host-context(.dark) .product-thumbnail {
+  border-color: #3f3f46;
+}
+
+:host-context(.dark) .product-placeholder {
+  background-color: #27272a;
+  border-color: #3f3f46;
+  color: #a1a1aa;
 }
 
 :host-context(.dark) .status-active {
@@ -600,9 +548,7 @@
 }
 
 :host-context(.dark) .action-btn-view,
-:host-context(.dark) .action-btn-edit,
-:host-context(.dark) .page-button,
-:host-context(.dark) .page-number:not(.active) {
+:host-context(.dark) .action-btn-edit {
   background-color: #27272a;
   border-color: #3f3f46;
   color: #e4e4e7;
@@ -612,19 +558,6 @@
   background-color: rgba(127, 29, 29, 0.35);
   border-color: rgba(185, 28, 28, 0.5);
   color: #fca5a5;
-}
-
-:host-context(.dark) .info-banner {
-  background-color: rgba(30, 45, 36, 0.65);
-  border-color: #2a3e31;
-}
-
-:host-context(.dark) .info-title {
-  color: #bbf7d0;
-}
-
-:host-context(.dark) .info-text {
-  color: #d4d4d8;
 }
 
 @media (max-width: 760px) {
@@ -646,10 +579,5 @@
   .product-header-cell,
   .product-cell {
     padding: 12px 14px;
-  }
-
-  .table-footer {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }

@@ -1,7 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { finalize } from 'rxjs';
 import { LeftNavigationComponent } from '../../components/left-navigation/left-navigation.component';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -11,13 +13,25 @@ import { LeftNavigationComponent } from '../../components/left-navigation/left-n
   styleUrl: './admin-layout.css'
 })
 export class AdminLayout {
-  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
   readonly profileOpen = signal(false);
   readonly notificationsOpen = signal(false);
+  readonly signingOut = signal(false);
+
+  readonly userDisplayName = this.authService.userDisplayName;
+  readonly userInitials = this.authService.userInitials;
+  readonly userRoleLabel = this.authService.userRoleLabel;
 
   signOut(): void {
+    if (this.signingOut()) {
+      return;
+    }
+    this.signingOut.set(true);
     this.profileOpen.set(false);
-    this.router.navigateByUrl('/');
+    this.authService
+      .logout()
+      .pipe(finalize(() => this.signingOut.set(false)))
+      .subscribe();
   }
 }

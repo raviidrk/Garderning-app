@@ -243,8 +243,13 @@
   cursor: pointer;
 }
 
-.sign-out-button:hover {
+.sign-out-button:hover:not(:disabled) {
   background: #faebe5;
+}
+
+.sign-out-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .sign-out-button mat-icon {

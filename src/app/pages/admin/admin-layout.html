@@ -52,19 +52,23 @@
             aria-label="Open profile menu"
             [attr.aria-expanded]="profileOpen()"
             (click)="profileOpen.update(open => !open); notificationsOpen.set(false)">
-            <span class="avatar">RK</span>
-            <span class="profile-name">Ranjith Kumar</span>
+            <span class="avatar">{{ userInitials() }}</span>
+            <span class="profile-name">{{ userDisplayName() }}</span>
             <mat-icon aria-hidden="true">expand_more</mat-icon>
           </button>
           @if (profileOpen()) {
             <div class="profile-menu">
               <div class="profile-menu-heading">
-                <strong>Ranjith Kumar</strong>
-                <span>Administrator</span>
+                <strong>{{ userDisplayName() }}</strong>
+                <span>{{ userRoleLabel() }}</span>
               </div>
-              <button type="button" class="sign-out-button" (click)="signOut()">
+              <button
+                type="button"
+                class="sign-out-button"
+                [disabled]="signingOut()"
+                (click)="signOut()">
                 <mat-icon aria-hidden="true">logout</mat-icon>
-                <span>Sign out</span>
+                <span>{{ signingOut() ? 'Signing out...' : 'Sign out' }}</span>
               </button>
             </div>
           }

@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { adminAuthGuard, adminLoginGuard } from './guards/admin-auth.guard';
+
 export const routes: Routes = [
   {
     path: '',
@@ -27,7 +29,15 @@ export const routes: Routes = [
     title: 'Contact Us | Babu Organic Garden'
   },
   {
+    path: 'admin/login',
+    canActivate: [adminLoginGuard],
+    loadComponent: () => import('./pages/admin/login/admin-login').then(m => m.AdminLogin),
+    title: 'Admin Login | Babu Organic Garden'
+  },
+  {
     path: 'admin',
+    canActivate: [adminAuthGuard],
+    canActivateChild: [adminAuthGuard],
     loadComponent: () => import('./pages/admin/admin-layout').then(m => m.AdminLayout),
     children: [
       {
@@ -52,5 +62,5 @@ export const routes: Routes = [
   {
     path: '**',
     redirectTo: ''
-  }   
+  }
 ];

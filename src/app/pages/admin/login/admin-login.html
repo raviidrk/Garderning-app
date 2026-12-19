@@ -1,0 +1,191 @@
+<div class="login-page">
+  <!-- Left Hero Panel -->
+  <section class="hero-panel" aria-label="Babu Organic Garden Admin Portal">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <!-- Subtle decorative botanical curves -->
+    <svg class="hero-curve-top" viewBox="0 0 260 150" fill="none" aria-hidden="true">
+      <path d="M0 0H240C185 18 148 56 120 96C86 144 38 140 0 120V0Z" fill="#2d6a4f" fill-opacity="0.22" />
+      <path d="M0 0H185C130 22 92 64 56 108C34 134 14 140 0 132V0Z" fill="#1b4332" fill-opacity="0.28" />
+    </svg>
+    <svg class="hero-curve-bottom" viewBox="0 0 360 110" fill="none" aria-hidden="true">
+      <path d="M0 110C78 62 178 48 256 64C302 74 334 90 360 110H0Z" fill="#52b788" fill-opacity="0.28" />
+    </svg>
+
+    <div class="hero-content">
+      <a class="hero-brand" routerLink="/">
+        <span class="hero-logo-mark">
+          <img src="images/logo.jpg" alt="Babu Organic Garden Logo" />
+        </span>
+        <span class="hero-brand-copy">
+          <span class="hero-brand-title">
+            <span class="hero-brand-name">BABU ORGANIC</span>
+            <span class="hero-brand-badge">GARDEN</span>
+          </span>
+          <span class="hero-brand-tagline">A Farm Sustainability</span>
+        </span>
+      </a>
+
+      <div class="hero-divider" aria-hidden="true"></div>
+
+      <div class="hero-copy">
+        <h1 class="hero-heading">Admin Portal</h1>
+        <p class="hero-subtitle">Manage products, orders and grow your business.</p>
+      </div>
+
+      <ul class="hero-features">
+        @for (feature of features; track feature.title) {
+        <li class="hero-feature-item">
+          <span class="feature-icon">
+            <mat-icon aria-hidden="true">{{ feature.icon }}</mat-icon>
+          </span>
+          <div class="feature-text">
+            <strong>{{ feature.title }}</strong>
+            <span>{{ feature.description }}</span>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Right Auth Form Panel -->
+  <main class="form-panel">
+    <!-- Subtle decorative botanical leaf accents -->
+    <svg class="corner-leaf corner-leaf-top" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <path d="M174 14C126 22 92 52 78 96C116 98 156 76 174 14Z" fill="#52b788" fill-opacity="0.32" />
+      <path d="M148 48C104 68 82 108 82 152C124 142 156 106 148 48Z" fill="#2d6a4f" fill-opacity="0.22" />
+      <path d="M176 74C138 78 108 98 92 132C128 134 162 114 176 74Z" fill="#40916c" fill-opacity="0.18" />
+    </svg>
+    <svg class="corner-leaf corner-leaf-bottom" viewBox="0 0 220 120" fill="none" aria-hidden="true">
+      <path d="M220 120H18C52 76 112 44 176 28C194 24 208 22 220 22V120Z" fill="#52b788" fill-opacity="0.22" />
+      <path d="M220 120H88C118 82 162 56 220 44V120Z" fill="#2d6a4f" fill-opacity="0.14" />
+    </svg>
+
+    <div class="form-wrapper">
+      <div class="login-card">
+        <div class="card-header">
+          <div class="shield-emblem" aria-hidden="true">
+            <svg viewBox="0 0 48 54" fill="none">
+              <path d="M24 3L6 10V25C6 36.8 13.7 46.6 24 50.5C34.3 46.6 42 36.8 42 25V10L24 3Z" stroke="#2d6a4f"
+                stroke-width="3" stroke-linejoin="round" fill="#f0fdf4" />
+              <rect x="17" y="23" width="14" height="11" rx="2.5" fill="#2d6a4f" />
+              <path d="M20 23V19.5C20 17.29 21.79 15.5 24 15.5C26.21 15.5 28 17.29 28 19.5V23" stroke="#2d6a4f"
+                stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="24" cy="27.8" r="1.4" fill="#fbf9f4" />
+              <path d="M24 29V31.2" stroke="#fbf9f4" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2 class="card-title">Admin Login</h2>
+          <p class="card-subtitle">Sign in to your admin account</p>
+        </div>
+
+        @if (infoMessage()) {
+        <div class="alert alert-info" role="status">
+          <mat-icon aria-hidden="true">info_outline</mat-icon>
+          <span>{{ infoMessage() }}</span>
+        </div>
+        }
+
+        @if (errorMessage()) {
+        <div class="alert alert-error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ errorMessage() }}</span>
+        </div>
+        }
+
+        <form class="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="form-field">
+            <label for="admin-email">
+              Email Address <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <div class="input-shell"
+              [class.invalid]="emailControl.invalid && (emailControl.touched || emailControl.dirty)">
+              <mat-icon class="input-prefix" aria-hidden="true">mail_outline</mat-icon>
+              <input id="admin-email" type="email" formControlName="email" autocomplete="email"
+                placeholder="Enter your email address"
+                [attr.aria-invalid]="emailControl.invalid && emailControl.touched" />
+            </div>
+            @if (emailControl.touched && emailControl.hasError('required')) {
+            <p class="field-error">Email address is required.</p>
+            } @else if (emailControl.touched && emailControl.hasError('email')) {
+            <p class="field-error">Please enter a valid email address.</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="admin-password">
+              Password <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <div class="input-shell" [class.invalid]="
+                passwordControl.invalid && (passwordControl.touched || passwordControl.dirty)
+              ">
+              <mat-icon class="input-prefix" aria-hidden="true">lock_outline</mat-icon>
+              <input id="admin-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                autocomplete="current-password" placeholder="Enter your password"
+                [attr.aria-invalid]="passwordControl.invalid && passwordControl.touched" />
+              <button type="button" class="toggle-visibility"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="showPassword()" (click)="togglePasswordVisibility()">
+                <mat-icon aria-hidden="true">
+                  {{ showPassword() ? 'visibility' : 'visibility_off' }}
+                </mat-icon>
+              </button>
+            </div>
+            @if (passwordControl.touched && passwordControl.hasError('required')) {
+            <p class="field-error">Password is required.</p>
+            }
+          </div>
+
+          <div class="form-options">
+            <label class="remember-option">
+              <input type="checkbox" formControlName="rememberMe" />
+              <span>Remember me</span>
+            </label>
+            <button type="button" class="forgot-link" (click)="toggleForgotPassword($event)">
+              Forgot Password?
+            </button>
+          </div>
+
+          @if (showForgotInfo()) {
+          <div class="alert alert-info forgot-note" role="status">
+            <mat-icon aria-hidden="true">help_outline</mat-icon>
+            <span>
+              Password resets are managed by your administrator. Once signed in, you can also
+              update your password from account settings.
+            </span>
+          </div>
+          }
+
+          <button type="submit" class="submit-button" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Signing In...</span>
+            } @else {
+            <mat-icon aria-hidden="true">login</mat-icon>
+            <span>Sign In</span>
+            }
+          </button>
+        </form>
+
+        <div class="divider" role="presentation"></div>
+
+        <div class="security-banner">
+          <span class="security-icon" aria-hidden="true">
+            <mat-icon>verified_user</mat-icon>
+          </span>
+          <div class="security-copy">
+            <strong>Secure Access</strong>
+            <!-- <span>Your data is protected with industry-standard security.</span> -->
+          </div>
+        </div>
+      </div>
+
+      <a class="back-link" routerLink="/">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        <span>Back to Babu Organic Garden</span>
+      </a>
+    </div>
+  </main>
+</div>

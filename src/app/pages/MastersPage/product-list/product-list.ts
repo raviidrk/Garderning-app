@@ -3,7 +3,6 @@ import { Component, OnInit, computed, effect, inject, signal, viewChild } from '
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import {
-  MAT_DIALOG_DATA,
   MatDialog,
   MatDialogModule
 } from '@angular/material/dialog';
@@ -19,51 +18,10 @@ import {
   ProductApiService,
   ProductApiStatus
 } from '../../../services/product-api.service';
+import { ProductForm, ProductFormResult } from '../product-form/product-form';
 
 export type ProductStatus = ProductApiStatus;
 export type ProductListItem = ProductApiItem;
-
-@Component({
-  selector: 'app-confirm-product-delete-dialog',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule],
-  template: `
-    <h2 mat-dialog-title class="font-serif">Delete Product</h2>
-    <mat-dialog-content>
-      <p class="text-sm">
-        Are you sure you want to delete <strong>"{{ data.name }}"</strong>?
-      </p>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-stroked-button class="cancel-delete-button" type="button" [mat-dialog-close]="false">Cancel</button>
-      <button mat-flat-button class="confirm-delete-button" type="button" [mat-dialog-close]="true">Delete</button>
-    </mat-dialog-actions>
-  `,
-  styles: [`
-    .mat-mdc-outlined-button.cancel-delete-button {
-      color: #008000;
-      background-color: #c5e6ca;
-      border: #c5e6ca;
-    }
-    .mat-mdc-outlined-button.cancel-delete-button:hover {
-      transform: translateY(-1px);
-      background: #1b4332;
-      color: #fff;
-    }
-    .mat-mdc-unelevated-button.confirm-delete-button {
-      background-color: #2d6a4f;
-      color: #fff;
-    }
-    .mat-mdc-unelevated-button.confirm-delete-button:hover {
-      transform: translateY(-1px);
-      background: #1b4332;
-      color: #fff;
-    }
-  `]
-})
-export class ConfirmProductDeleteDialog {
-  readonly data = inject<{ name: string }>(MAT_DIALOG_DATA);
-}
 
 @Component({
   selector: 'app-product-list',
@@ -132,7 +90,7 @@ export class ProductList implements OnInit {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.productApi.getAll(false).subscribe({
+    this.productApi.getAll(true).subscribe({
       next: items => {
         this.products.set(items);
         this.loading.set(false);
@@ -219,8 +177,44 @@ export class ProductList implements OnInit {
   }
 
   addProduct(): void {
-    this.snackBar.open('Product creation form will open here.', 'Dismiss', {
-      duration: 2500
+    const dialogRef = this.dialog.open<ProductForm, undefined, ProductFormResult | boolean>(
+      ProductForm,
+      {
+        width: '1040px',
+        maxWidth: '95vw',
+        maxHeight: '92vh',
+        disableClose: true
+      }
+    );
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (!result) {
+        return;
+      }
+
+      this.loadProducts();
+      if (typeof result === 'object' && result.saved) {
+        if (result.published) {
+          this.snackBar.open(`Product "${result.name}" created and published.`, 'Dismiss', {
+            duration: 3500
+          });
+        } else if (result.publishError) {
+          this.snackBar.open(
+            `Product "${result.name}" saved as Draft, but publishing failed: ${result.publishError}`,
+            'Dismiss',
+            { duration: 5000 }
+          );
+        } else {
+          this.snackBar.open(`Product "${result.name}" saved as Draft.`, 'Dismiss', {
+            duration: 3500
+          });
+        }
+        return;
+      }
+
+      this.snackBar.open('Product created successfully.', 'Dismiss', {
+        duration: 3000
+      });
     });
   }
 
@@ -233,26 +227,25 @@ export class ProductList implements OnInit {
   }
 
   editProduct(product: ProductListItem): void {
-    this.snackBar.open(`Editing "${product.name}".`, 'Dismiss', {
-      duration: 2500
-    });
-  }
+    const dialogRef = this.dialog.open<ProductForm, { productId: string }, ProductFormResult | boolean>(
+      ProductForm,
+      {
+        width: '1040px',
+        maxWidth: '95vw',
+        maxHeight: '92vh',
+        disableClose: true,
+        data: { productId: product.id }
+      }
+    );
 
-  deleteProduct(product: ProductListItem): void {
-    const dialogRef = this.dialog.open(ConfirmProductDeleteDialog, {
-      width: '400px',
-      maxWidth: '95vw',
-      autoFocus: 'dialog',
-      data: { name: product.name }
-    });
-
-    dialogRef.afterClosed().subscribe(confirmed => {
-      if (!confirmed) {
+    dialogRef.afterClosed().subscribe(result => {
+      if (!result) {
         return;
       }
 
-      this.products.update(items => items.filter(item => item.id !== product.id));
-      this.snackBar.open(`Product "${product.name}" deleted.`, 'Dismiss', {
+      this.loadProducts();
+      const name = typeof result === 'object' && result.name ? result.name : product.name;
+      this.snackBar.open(`Product "${name}" updated successfully.`, 'Dismiss', {
         duration: 3000
       });
     });

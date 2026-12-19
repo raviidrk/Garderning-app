@@ -1,0 +1,145 @@
+<div class="variant-images-section" [class.compact]="compact()">
+  <div class="images-label-row">
+    <span class="images-label">
+      <mat-icon class="images-label-icon" aria-hidden="true">photo_library</mat-icon>
+      <span>
+        Images <span class="required-star" aria-hidden="true">*</span>
+      </span>
+      @if (images().length > 0) {
+        <span class="images-count">({{ images().length }})</span>
+      }
+      @if (!compact()) {
+        <span class="images-label-hint">(At least 1 image required, Max. 1.5 MB each)</span>
+      }
+    </span>
+  </div>
+
+  <div class="images-workspace">
+    <div
+      class="upload-dropzone"
+      [class.dragging-over]="isDraggingOver()"
+      [class.dropzone-invalid]="errorMessage() && images().length === 0"
+      [class.dropzone-disabled]="disabled()"
+      role="button"
+      tabindex="0"
+      aria-label="Upload variant images"
+      (click)="!disabled() && fileInput.click()"
+      (keydown.enter)="$event.preventDefault(); !disabled() && fileInput.click()"
+      (keydown.space)="$event.preventDefault(); !disabled() && fileInput.click()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)">
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        multiple
+        class="file-input-hidden"
+        (change)="onFileSelected($event)" />
+
+      <mat-icon class="upload-icon" aria-hidden="true">cloud_upload</mat-icon>
+      <span class="upload-primary-text">
+        {{ compact() ? 'Upload image' : 'Drag and drop images here' }}
+      </span>
+      @if (!compact()) {
+        <span class="upload-secondary-text">or click to upload</span>
+      }
+      <span class="upload-size-hint">(Max. 1.5 MB each)</span>
+    </div>
+
+    @for (img of images(); track img.id) {
+      <div class="image-card" [class.image-card-primary]="img.isPrimary">
+        <div class="image-thumb-wrap">
+          <img [src]="img.previewUrl" [alt]="'Variant image ' + img.displayOrder" class="image-thumb" />
+
+          @if (img.isPrimary) {
+            <span class="primary-badge">Primary</span>
+          }
+
+          <button
+            type="button"
+            class="image-delete-btn"
+            matTooltip="Remove image"
+            aria-label="Remove image"
+            [disabled]="disabled()"
+            (click)="removeImage(img.id)">
+            <mat-icon aria-hidden="true">delete_outline</mat-icon>
+          </button>
+        </div>
+
+        <div class="image-card-controls">
+          @if (img.isExisting) {
+            <span class="order-readonly">Order: {{ img.displayOrder }}</span>
+            @if (img.isPrimary) {
+              <span class="primary-indicator">
+                <mat-icon aria-hidden="true">check_circle</mat-icon>
+                <span>Primary Image</span>
+              </span>
+            } @else {
+              <span class="existing-readonly-hint">Saved image</span>
+            }
+          } @else {
+            <div class="order-select-wrap">
+              <select
+                class="order-select"
+                [attr.aria-label]="'Display order for image ' + img.displayOrder"
+                [value]="img.displayOrder"
+                [disabled]="disabled()"
+                (change)="changeOrder(img.id, $event)">
+                @for (order of orderOptions; track order) {
+                  <option [value]="order">Order: {{ order }}</option>
+                }
+              </select>
+              <mat-icon class="order-chevron" aria-hidden="true">expand_more</mat-icon>
+            </div>
+
+            @if (img.isPrimary) {
+              <span class="primary-indicator">
+                <mat-icon aria-hidden="true">check_circle</mat-icon>
+                <span>Primary Image</span>
+              </span>
+            } @else {
+              <button
+                type="button"
+                class="set-primary-btn"
+                [disabled]="disabled()"
+                (click)="setPrimary(img.id)">
+                Set as Primary
+              </button>
+            }
+          }
+        </div>
+      </div>
+    }
+
+    @if (showGuidelines()) {
+      <div class="image-guidelines">
+        <div class="guidelines-title">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>Image Guidelines</span>
+        </div>
+        <ul class="guidelines-list">
+          <li>
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            <span>Max size: 1.5 MB per image</span>
+          </li>
+          <li>
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            <span>Set one image as Primary</span>
+          </li>
+          <li>
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            <span>Arrange order using Display Order</span>
+          </li>
+        </ul>
+      </div>
+    }
+  </div>
+
+  @if (uploadError()) {
+    <p class="images-error" role="alert">{{ uploadError() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="images-error" role="alert">{{ errorMessage() }}</p>
+  }
+</div>

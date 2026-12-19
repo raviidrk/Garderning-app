@@ -67,6 +67,180 @@ export interface ProductApiItem {
   modifiedAt?: string;
 }
 
+export type ProductApiStatusPayload = 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
+
+export interface ProductVariantCreatePayload {
+  sku?: string | null;
+  variant_name: string;
+  description?: string | null;
+  selling_price: number;
+  retail_price?: number | null;
+  attributes: Record<string, string>;
+  is_default: boolean;
+}
+
+export interface ProductCreatePayload {
+  category_id: string;
+  sub_category_id?: string | null;
+  name: string;
+  description?: string | null;
+  status: ProductApiStatusPayload;
+  variants: ProductVariantCreatePayload[];
+}
+
+export interface ProductUpdatePayload {
+  category_id?: string | null;
+  sub_category_id?: string | null;
+  name?: string | null;
+  description?: string | null;
+  status?: ProductApiStatusPayload | null;
+}
+
+export interface ProductSuccessResponse {
+  status: 'Success';
+  msg: string;
+}
+
+export interface ProductDetailImageDto {
+  file_name: string | null;
+  alt_text: string | null;
+  display_order: number;
+  is_primary: boolean;
+  image_content_type: string;
+  image_id: string;
+  image_data: string;
+}
+
+export interface ProductDetailVariantDto {
+  sku: string | null;
+  variant_name: string;
+  description: string | null;
+  selling_price: number;
+  retail_price: number | null;
+  attributes: Record<string, unknown>;
+  variant_id: string;
+  is_default: boolean;
+  is_active: boolean;
+  images: ProductDetailImageDto[];
+}
+
+export interface ProductDetailDto {
+  created_at: string;
+  modified_at: string;
+  product_id: string;
+  name: string;
+  description: string | null;
+  category: ProductApiCategoryDto;
+  sub_category: ProductApiSubCategoryDto | null;
+  status: string;
+  variants: ProductDetailVariantDto[];
+}
+
+export interface ProductDetailImage {
+  imageId: string;
+  fileName: string;
+  altText: string | null;
+  displayOrder: number;
+  isPrimary: boolean;
+  imageContentType: string;
+  previewUrl: string;
+}
+
+export interface ProductDetailVariant {
+  variantId: string;
+  sku: string;
+  variantName: string;
+  description: string;
+  sellingPrice: number;
+  retailPrice: number | null;
+  attributes: Record<string, string>;
+  isDefault: boolean;
+  isActive: boolean;
+  images: ProductDetailImage[];
+}
+
+export interface ProductDetail {
+  id: string;
+  name: string;
+  description: string;
+  categoryId: string;
+  categoryName: string;
+  subCategoryId: string;
+  subCategoryName: string;
+  status: ProductApiStatus;
+  variants: ProductDetailVariant[];
+  createdAt: string;
+  modifiedAt: string;
+}
+
+export interface ProductVariantUpdateItemPayload {
+  variant_id: string;
+  sku?: string | null;
+  variant_name?: string | null;
+  description?: string | null;
+  selling_price?: number | null;
+  retail_price?: number | null;
+  attributes?: Record<string, string> | null;
+  is_default?: boolean | null;
+  is_active?: boolean | null;
+}
+
+export interface ProductVariantBatchCreateResponse {
+  status: 'success';
+  message: string;
+  variants: { variant_id: string }[];
+}
+
+export interface ProductCreateVariantResult {
+  variant_id: string;
+  variant_name: string;
+  is_default: boolean;
+}
+
+export interface ProductCreateResponse {
+  status: 'success';
+  message: string;
+  data: {
+    product_id: string;
+    name: string;
+    status: string;
+    variants: ProductCreateVariantResult[];
+  };
+}
+
+export interface VariantImageUploadItem {
+  file: File;
+  fileName: string;
+  altText?: string | null;
+  displayOrder: number;
+  isPrimary: boolean;
+}
+
+export interface ProductImageUploadResponse {
+  file_name: string | null;
+  alt_text: string | null;
+  display_order: number;
+  is_primary: boolean;
+  image_content_type: string;
+  image_id: string;
+  variant_id: string;
+}
+
+export interface ProductImageBatchItemResult {
+  index: number;
+  file_name: string | null;
+  status: 'success' | 'failed';
+  image?: ProductImageUploadResponse | null;
+  error?: string | null;
+  error_status_code?: number | null;
+}
+
+export interface ProductImageBatchResponse {
+  results: ProductImageBatchItemResult[];
+  succeeded: number;
+  failed: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -84,6 +258,92 @@ export class ProductApiService {
         map(response => this.extractProducts(response).map(dto => this.mapProduct(dto))),
         catchError(err => throwError(() => new Error(this.formatHttpError(err))))
       );
+  }
+
+  getById(productId: string, includeNonActive = false): Observable<ProductDetail> {
+    const url = `${this.baseUrl}/${encodeURIComponent(productId)}`;
+    const params = new HttpParams().set('include_nonactive', String(includeNonActive));
+    return this.http.get<ProductDetailDto>(url, { params }).pipe(
+      map(dto => this.mapProductDetail(dto)),
+      catchError(err => throwError(() => new Error(this.formatHttpError(err))))
+    );
+  }
+
+  create(payload: ProductCreatePayload): Observable<ProductCreateResponse> {
+    return this.http
+      .post<ProductCreateResponse>(this.baseUrl, payload)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
+  }
+
+  update(productId: string, payload: ProductUpdatePayload): Observable<ProductSuccessResponse> {
+    const url = `${this.baseUrl}/${encodeURIComponent(productId)}`;
+    return this.http
+      .patch<ProductSuccessResponse>(url, payload)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
+  }
+
+  addVariants(
+    productId: string,
+    variants: ProductVariantCreatePayload[]
+  ): Observable<ProductVariantBatchCreateResponse> {
+    const url = `${this.baseUrl}/${encodeURIComponent(productId)}/variants`;
+    return this.http
+      .post<ProductVariantBatchCreateResponse>(url, { variants })
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
+  }
+
+  updateVariants(
+    productId: string,
+    variants: ProductVariantUpdateItemPayload[]
+  ): Observable<ProductSuccessResponse> {
+    const url = `${this.baseUrl}/${encodeURIComponent(productId)}/variants`;
+    return this.http
+      .patch<ProductSuccessResponse>(url, { variants })
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
+  }
+
+  deleteVariant(productId: string, variantId: string): Observable<ProductSuccessResponse> {
+    const url = `${this.baseUrl}/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}`;
+    return this.http
+      .delete<ProductSuccessResponse>(url)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
+  }
+
+  deleteVariantImage(
+    productId: string,
+    variantId: string,
+    imageId: string
+  ): Observable<ProductSuccessResponse> {
+    const url = `${this.baseUrl}/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}/images/${encodeURIComponent(imageId)}`;
+    return this.http
+      .delete<ProductSuccessResponse>(url)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
+  }
+
+  uploadVariantImages(
+    productId: string,
+    variantId: string,
+    images: VariantImageUploadItem[]
+  ): Observable<ProductImageBatchResponse> {
+    const formData = new FormData();
+    const metadata = {
+      images: images.map(item => ({
+        file_name: item.fileName,
+        alt_text: item.altText ?? null,
+        display_order: item.displayOrder,
+        is_primary: item.isPrimary
+      }))
+    };
+
+    for (const item of images) {
+      formData.append('image_files', item.file, item.fileName);
+    }
+    formData.append('image_metadata', JSON.stringify(metadata));
+
+    const url = `${this.baseUrl}/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}/images`;
+    return this.http
+      .post<ProductImageBatchResponse>(url, formData)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
   }
 
   private extractProducts(
@@ -122,6 +382,58 @@ export class ProductApiService {
       createdAt: dto.created_at ?? '',
       modifiedAt: dto.modified_at ?? undefined
     };
+  }
+
+  private mapProductDetail(dto: ProductDetailDto): ProductDetail {
+    return {
+      id: dto.product_id,
+      name: dto.name,
+      description: dto.description ?? '',
+      categoryId: dto.category?.category_id ?? '',
+      categoryName: dto.category?.name ?? '',
+      subCategoryId: dto.sub_category?.sub_category_id ?? dto.sub_category?.id ?? '',
+      subCategoryName: dto.sub_category?.name ?? '',
+      status: this.normalizeStatus(dto.status),
+      variants: (dto.variants ?? [])
+        .filter(variant => variant.is_active !== false)
+        .map(variant => ({
+          variantId: variant.variant_id,
+          sku: variant.sku ?? '',
+          variantName: variant.variant_name,
+          description: variant.description ?? '',
+          sellingPrice: variant.selling_price,
+          retailPrice: variant.retail_price ?? null,
+          attributes: this.normalizeAttributes(variant.attributes),
+          isDefault: Boolean(variant.is_default),
+          isActive: variant.is_active !== false,
+          images: (variant.images ?? [])
+            .map(img => ({
+              imageId: img.image_id,
+              fileName: img.file_name ?? `image-${img.image_id}`,
+              altText: img.alt_text ?? null,
+              displayOrder: img.display_order,
+              isPrimary: Boolean(img.is_primary),
+              imageContentType: img.image_content_type,
+              previewUrl: this.resolveImageUrl(img.image_data, img.image_content_type) ?? ''
+            }))
+            .sort((a, b) => a.displayOrder - b.displayOrder)
+        })),
+      createdAt: dto.created_at ?? '',
+      modifiedAt: dto.modified_at ?? ''
+    };
+  }
+
+  private normalizeAttributes(raw?: Record<string, unknown> | null): Record<string, string> {
+    const result: Record<string, string> = {};
+    if (!raw || typeof raw !== 'object') {
+      return result;
+    }
+    for (const [key, value] of Object.entries(raw)) {
+      if (value !== null && value !== undefined) {
+        result[key] = String(value);
+      }
+    }
+    return result;
   }
 
   private normalizeStatus(status?: string | null): ProductApiStatus {

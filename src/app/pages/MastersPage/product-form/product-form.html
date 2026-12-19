@@ -1,0 +1,596 @@
+<div class="product-dialog-header">
+  <div class="dialog-title-group">
+    <mat-icon class="dialog-title-icon" aria-hidden="true">eco</mat-icon>
+    <h2 mat-dialog-title class="product-dialog-title">
+      {{ isEditMode() ? 'Edit Product' : 'Add Product' }}
+    </h2>
+  </div>
+
+  <button
+    mat-icon-button
+    type="button"
+    class="dialog-close-btn"
+    aria-label="Close dialog"
+    [disabled]="loading()"
+    (click)="cancel()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<form [formGroup]="basicForm" (ngSubmit)="submit()">
+  <mat-dialog-content class="product-dialog-content">
+    @if (loadingProduct()) {
+      <div class="dialog-loading-state">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p class="dialog-loading-text">Loading product details...</p>
+      </div>
+    } @else if (loadError()) {
+      <div class="error-banner" role="alert">
+        <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
+        <span>{{ loadError() }}</span>
+      </div>
+    } @else {
+    <!-- Section 1: Basic Information -->
+    <section class="form-section">
+      <div class="section-heading-row">
+        <span class="section-step-badge">1</span>
+        <h3 class="section-heading">Basic Information</h3>
+      </div>
+
+      <div class="basic-top-grid">
+        <div class="field-group">
+          <label class="field-label" for="product-name-input">
+            Product Name <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="product-name-input"
+            type="text"
+            class="form-input"
+            [class.form-input-invalid]="basicForm.controls.name.invalid && basicForm.controls.name.touched"
+            formControlName="name"
+            placeholder="e.g. Rose Plant" />
+          @if (basicForm.controls.name.touched && basicForm.controls.name.hasError('required')) {
+            <span class="field-error" role="alert">Product name is required.</span>
+          }
+          @if (basicForm.controls.name.touched && basicForm.controls.name.hasError('maxlength')) {
+            <span class="field-error" role="alert">Maximum {{ maxProductNameLength }} characters allowed.</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="product-category-select">
+            Category <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <div class="select-wrap">
+            <select
+              id="product-category-select"
+              class="form-select"
+              [class.form-input-invalid]="basicForm.controls.categoryId.invalid && basicForm.controls.categoryId.touched"
+              formControlName="categoryId">
+              <option value="">{{ loadingCategories() ? 'Loading categories...' : 'Select category' }}</option>
+              @for (category of categories(); track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+            <mat-icon class="select-chevron" aria-hidden="true">expand_more</mat-icon>
+          </div>
+          @if (basicForm.controls.categoryId.touched && basicForm.controls.categoryId.hasError('required')) {
+            <span class="field-error" role="alert">Category is required.</span>
+          }
+          @if (categoryLoadError()) {
+            <span class="field-error" role="alert">{{ categoryLoadError() }}</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="product-subcategory-select">
+            Subcategory <span class="field-label-optional">(Optional)</span>
+          </label>
+          <div class="select-wrap">
+            <select
+              id="product-subcategory-select"
+              class="form-select"
+              formControlName="subCategoryId">
+              <option value="">
+                {{
+                  loadingSubcategories()
+                    ? 'Loading subcategories...'
+                    : subcategories().length === 0 && basicForm.controls.categoryId.value
+                      ? 'No subcategories'
+                      : 'Select subcategory'
+                }}
+              </option>
+              @for (sub of subcategories(); track sub.id) {
+                <option [value]="sub.id">{{ sub.name }}</option>
+              }
+            </select>
+            <mat-icon class="select-chevron" aria-hidden="true">expand_more</mat-icon>
+          </div>
+        </div>
+      </div>
+
+      @if (isEditMode()) {
+        <div class="basic-bottom-grid">
+          <div class="field-group">
+            <span class="field-label">
+              Status <span class="required-star" aria-hidden="true">*</span>
+            </span>
+            <div class="status-radio-group" role="radiogroup" aria-label="Product status">
+              @for (status of statusOptions; track status) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="status-pill-btn"
+                  [attr.aria-checked]="basicForm.controls.status.value === status"
+                  [class.status-pill-active]="status === 'Active'"
+                  [class.status-pill-draft]="status === 'Draft'"
+                  [class.status-pill-archived]="status === 'Archived'"
+                  [class.selected]="basicForm.controls.status.value === status"
+                  (click)="setStatus(status)">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span>{{ status }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="product-description-input">Description</label>
+            <div class="textarea-wrap">
+              <textarea
+                id="product-description-input"
+                rows="2"
+                class="form-textarea"
+                [class.form-input-invalid]="basicForm.controls.description.invalid && basicForm.controls.description.touched"
+                formControlName="description"
+                [attr.maxlength]="maxDescriptionLength"
+                placeholder="Write a concise description for this product..."></textarea>
+              <span class="char-counter">
+                {{ basicForm.controls.description.value.length }}/{{ maxDescriptionLength }}
+              </span>
+            </div>
+            @if (basicForm.controls.description.touched && basicForm.controls.description.hasError('maxlength')) {
+              <span class="field-error" role="alert">Maximum {{ maxDescriptionLength }} characters allowed.</span>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="field-group">
+          <label class="field-label" for="product-description-input">Description</label>
+          <div class="textarea-wrap">
+            <textarea
+              id="product-description-input"
+              rows="2"
+              class="form-textarea"
+              [class.form-input-invalid]="basicForm.controls.description.invalid && basicForm.controls.description.touched"
+              formControlName="description"
+              [attr.maxlength]="maxDescriptionLength"
+              placeholder="Write a concise description for this product..."></textarea>
+            <span class="char-counter">
+              {{ basicForm.controls.description.value.length }}/{{ maxDescriptionLength }}
+            </span>
+          </div>
+          @if (basicForm.controls.description.touched && basicForm.controls.description.hasError('maxlength')) {
+            <span class="field-error" role="alert">Maximum {{ maxDescriptionLength }} characters allowed.</span>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Section 2: Variant Management -->
+    <section class="form-section">
+      <div class="section-heading-row">
+        <span class="section-step-badge">2</span>
+        <h3 class="section-heading">
+          {{ variantMode() === 'single' ? 'Variant Details' : 'Variant Management' }}
+        </h3>
+      </div>
+
+      <!-- Mode Toggle Cards -->
+      <div class="variant-mode-grid" role="radiogroup" aria-label="Variant mode">
+        <button
+          type="button"
+          role="radio"
+          class="variant-mode-card"
+          [class.selected]="variantMode() === 'single'"
+          [attr.aria-checked]="variantMode() === 'single'"
+          (click)="setVariantMode('single')">
+          <span class="mode-radio" aria-hidden="true">
+            @if (variantMode() === 'single') {
+              <span class="mode-radio-dot"></span>
+            }
+          </span>
+          <span class="mode-copy">
+            <span class="mode-title">Single Variant (Default)</span>
+            <span class="mode-subtitle">Add one variant for this product</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="radio"
+          class="variant-mode-card"
+          [class.selected]="variantMode() === 'multiple'"
+          [attr.aria-checked]="variantMode() === 'multiple'"
+          (click)="setVariantMode('multiple')">
+          <span class="mode-radio" aria-hidden="true">
+            @if (variantMode() === 'multiple') {
+              <span class="mode-radio-dot"></span>
+            }
+          </span>
+          <span class="mode-copy">
+            <span class="mode-title">Multiple Variants</span>
+            <span class="mode-subtitle">Add multiple variants (e.g. Small, Medium, Large)</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Single Variant Panel -->
+      @if (variantMode() === 'single' && activeDefaultVariant(); as single) {
+        <div class="variant-panel">
+          <div class="variant-panel-header">
+            <div class="variant-panel-header-left">
+              <mat-icon class="panel-header-icon" aria-hidden="true">check_box</mat-icon>
+              <span class="panel-header-title">Variant Details</span>
+            </div>
+          </div>
+
+          <div class="variant-panel-body">
+            <div class="variant-fields-row">
+              <div class="field-group">
+                <label class="field-label" [for]="'single-name-' + single.uid">
+                  Variant Name <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  [id]="'single-name-' + single.uid"
+                  type="text"
+                  class="form-input"
+                  [class.form-input-invalid]="getVariantNameError(single)"
+                  [value]="single.name"
+                  (input)="updateVariantField(single.uid, 'name', $event)"
+                  placeholder="Default" />
+                @if (getVariantNameError(single)) {
+                  <span class="field-error" role="alert">{{ getVariantNameError(single) }}</span>
+                }
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" [for]="'single-sku-' + single.uid">SKU</label>
+                <input
+                  [id]="'single-sku-' + single.uid"
+                  type="text"
+                  class="form-input"
+                  [class.form-input-invalid]="getSkuError(single)"
+                  [value]="single.sku"
+                  (input)="updateVariantField(single.uid, 'sku', $event)"
+                  placeholder="e.g. RP-001" />
+                @if (getSkuError(single)) {
+                  <span class="field-error" role="alert">{{ getSkuError(single) }}</span>
+                }
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" [for]="'single-selling-' + single.uid">
+                  Selling Price (&#8377;) <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  [id]="'single-selling-' + single.uid"
+                  type="number"
+                  min="0"
+                  step="1"
+                  class="form-input"
+                  [class.form-input-invalid]="getSellingPriceError(single)"
+                  [value]="single.sellingPrice"
+                  (input)="updateVariantField(single.uid, 'sellingPrice', $event)"
+                  placeholder="499" />
+                @if (getSellingPriceError(single)) {
+                  <span class="field-error" role="alert">{{ getSellingPriceError(single) }}</span>
+                }
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" [for]="'single-retail-' + single.uid">
+                  Retail Price (&#8377;)
+                </label>
+                <input
+                  [id]="'single-retail-' + single.uid"
+                  type="number"
+                  min="0"
+                  step="1"
+                  class="form-input"
+                  [class.form-input-invalid]="getRetailPriceError(single)"
+                  [value]="single.retailPrice"
+                  (input)="updateVariantField(single.uid, 'retailPrice', $event)"
+                  placeholder="699" />
+                @if (getRetailPriceError(single)) {
+                  <span class="field-error" role="alert">{{ getRetailPriceError(single) }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="variant-secondary-row">
+              <div class="field-group">
+                <label class="field-label" [for]="'single-desc-' + single.uid">Description</label>
+                <div class="textarea-wrap">
+                  <textarea
+                    [id]="'single-desc-' + single.uid"
+                    rows="2"
+                    class="form-textarea"
+                    [class.form-input-invalid]="getVariantDescriptionError(single)"
+                    [value]="single.description"
+                    [attr.maxlength]="maxDescriptionLength"
+                    (input)="updateVariantField(single.uid, 'description', $event)"
+                    placeholder="Short description for this variant..."></textarea>
+                  <span class="char-counter">
+                    {{ single.description.length }}/{{ maxDescriptionLength }}
+                  </span>
+                </div>
+                @if (getVariantDescriptionError(single)) {
+                  <span class="field-error" role="alert">{{ getVariantDescriptionError(single) }}</span>
+                }
+              </div>
+
+              <app-product-variant-attributes
+                label="Attributes"
+                [attributes]="single.attributes"
+                [disabled]="loading()"
+                (attributesChange)="updateVariantAttributes(single.uid, $event)">
+              </app-product-variant-attributes>
+            </div>
+
+            <app-product-variant-images
+              [images]="single.images"
+              [disabled]="loading()"
+              [showGuidelines]="true"
+              [errorMessage]="getVariantImagesError(single)"
+              (imagesChange)="updateVariantImages(single.uid, $event)">
+            </app-product-variant-images>
+          </div>
+        </div>
+      }
+
+      <!-- Multiple Variants Panel -->
+      @if (variantMode() === 'multiple') {
+        <div class="variant-panel">
+          <div class="variant-panel-header">
+            <div class="variant-panel-header-left">
+              <mat-icon class="panel-header-icon" aria-hidden="true">layers</mat-icon>
+              <span class="panel-header-title">Variants ({{ variants().length }})</span>
+            </div>
+
+            <button
+              type="button"
+              class="add-variant-btn"
+              [disabled]="loading()"
+              (click)="addVariant()">
+              <mat-icon aria-hidden="true">add</mat-icon>
+              <span>Add Variant</span>
+            </button>
+          </div>
+
+          <div class="variant-cards-list">
+            @for (variant of variants(); track variant.uid; let i = $index) {
+              <div
+                class="variant-card"
+                [class.variant-card-default]="variant.isDefault"
+                [class.variant-card-invalid]="hasVariantError(variant)">
+                <div class="variant-card-header">
+                  <div class="variant-card-header-left">
+                    <span class="variant-name-pill">
+                      {{ variant.name.trim() || ('Variant ' + (i + 1)) }}
+                    </span>
+
+                    @if (variant.isDefault) {
+                      <span class="default-variant-badge">
+                        <mat-icon aria-hidden="true">star</mat-icon>
+                        <span>Default Variant</span>
+                      </span>
+                    } @else {
+                      <button
+                        type="button"
+                        class="set-default-btn"
+                        [disabled]="loading()"
+                        (click)="setDefaultVariant(variant.uid)">
+                        <mat-icon aria-hidden="true">star_outline</mat-icon>
+                        <span>Set as Default</span>
+                      </button>
+                    }
+
+                    @if (hasVariantError(variant)) {
+                      <span class="variant-error-pill">Incomplete</span>
+                    }
+                  </div>
+
+                  <div class="variant-card-header-actions">
+                    @if (variants().length > 1) {
+                      <button
+                        type="button"
+                        class="variant-delete-btn"
+                        aria-label="Delete variant"
+                        title="Delete variant"
+                        [disabled]="loading()"
+                        (click)="removeVariant(variant.uid)">
+                        <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                      </button>
+                    }
+
+                    <button
+                      type="button"
+                      class="variant-collapse-btn"
+                      [attr.aria-expanded]="variant.expanded"
+                      [attr.aria-label]="variant.expanded ? 'Collapse variant' : 'Expand variant'"
+                      (click)="toggleVariantExpanded(variant.uid)">
+                      <mat-icon aria-hidden="true">
+                        {{ variant.expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+                      </mat-icon>
+                    </button>
+                  </div>
+                </div>
+
+                @if (variant.expanded) {
+                  <div class="variant-card-body">
+                    <div class="variant-fields-row">
+                      <div class="field-group">
+                        <label class="field-label" [for]="'var-name-' + variant.uid">
+                          Variant Name <span class="required-star" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                          [id]="'var-name-' + variant.uid"
+                          type="text"
+                          class="form-input"
+                          [class.form-input-invalid]="getVariantNameError(variant)"
+                          [value]="variant.name"
+                          (input)="updateVariantField(variant.uid, 'name', $event)"
+                          placeholder="e.g. Small" />
+                        @if (getVariantNameError(variant)) {
+                          <span class="field-error" role="alert">{{ getVariantNameError(variant) }}</span>
+                        }
+                      </div>
+
+                      <div class="field-group">
+                        <label class="field-label" [for]="'var-sku-' + variant.uid">SKU</label>
+                        <input
+                          [id]="'var-sku-' + variant.uid"
+                          type="text"
+                          class="form-input"
+                          [class.form-input-invalid]="getSkuError(variant)"
+                          [value]="variant.sku"
+                          (input)="updateVariantField(variant.uid, 'sku', $event)"
+                          placeholder="e.g. RP-SM-001" />
+                        @if (getSkuError(variant)) {
+                          <span class="field-error" role="alert">{{ getSkuError(variant) }}</span>
+                        }
+                      </div>
+
+                      <div class="field-group">
+                        <label class="field-label" [for]="'var-selling-' + variant.uid">
+                          Selling Price (&#8377;) <span class="required-star" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                          [id]="'var-selling-' + variant.uid"
+                          type="number"
+                          min="0"
+                          step="1"
+                          class="form-input"
+                          [class.form-input-invalid]="getSellingPriceError(variant)"
+                          [value]="variant.sellingPrice"
+                          (input)="updateVariantField(variant.uid, 'sellingPrice', $event)"
+                          placeholder="399" />
+                        @if (getSellingPriceError(variant)) {
+                          <span class="field-error" role="alert">{{ getSellingPriceError(variant) }}</span>
+                        }
+                      </div>
+
+                      <div class="field-group">
+                        <label class="field-label" [for]="'var-retail-' + variant.uid">
+                          Retail Price (&#8377;)
+                        </label>
+                        <input
+                          [id]="'var-retail-' + variant.uid"
+                          type="number"
+                          min="0"
+                          step="1"
+                          class="form-input"
+                          [class.form-input-invalid]="getRetailPriceError(variant)"
+                          [value]="variant.retailPrice"
+                          (input)="updateVariantField(variant.uid, 'retailPrice', $event)"
+                          placeholder="499" />
+                        @if (getRetailPriceError(variant)) {
+                          <span class="field-error" role="alert">{{ getRetailPriceError(variant) }}</span>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="variant-secondary-row">
+                      <div class="field-group">
+                        <label class="field-label" [for]="'var-desc-' + variant.uid">Description</label>
+                        <div class="textarea-wrap">
+                          <textarea
+                            [id]="'var-desc-' + variant.uid"
+                            rows="2"
+                            class="form-textarea"
+                            [class.form-input-invalid]="getVariantDescriptionError(variant)"
+                            [value]="variant.description"
+                            [attr.maxlength]="maxDescriptionLength"
+                            (input)="updateVariantField(variant.uid, 'description', $event)"
+                            placeholder="Description for this variant..."></textarea>
+                          <span class="char-counter">
+                            {{ variant.description.length }}/{{ maxDescriptionLength }}
+                          </span>
+                        </div>
+                        @if (getVariantDescriptionError(variant)) {
+                          <span class="field-error" role="alert">{{ getVariantDescriptionError(variant) }}</span>
+                        }
+                      </div>
+
+                      <app-product-variant-attributes
+                        label="Attributes"
+                        [attributes]="variant.attributes"
+                        [disabled]="loading()"
+                        (attributesChange)="updateVariantAttributes(variant.uid, $event)">
+                      </app-product-variant-attributes>
+                    </div>
+
+                    <app-product-variant-images
+                      [images]="variant.images"
+                      [disabled]="loading()"
+                      [showGuidelines]="false"
+                      [compact]="true"
+                      [errorMessage]="getVariantImagesError(variant)"
+                      (imagesChange)="updateVariantImages(variant.uid, $event)">
+                    </app-product-variant-images>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="shared-guidelines-banner">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <span>At least one image is required for each variant. Max image size: 1.5 MB per image.</span>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    @if (infoMessage()) {
+      <div class="info-banner" role="status">
+        <mat-icon class="info-icon" aria-hidden="true">info</mat-icon>
+        <span>{{ infoMessage() }}</span>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="error-banner" role="alert">
+        <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="product-dialog-actions">
+    <button
+      mat-stroked-button
+      type="button"
+      class="cancel-btn"
+      [disabled]="loading()"
+      (click)="cancel()">
+      Cancel
+    </button>
+
+    <button
+      type="submit"
+      class="save-button"
+      [disabled]="loading() || loadingProduct() || loadError()">
+      <span class="save-button-content">
+        @if (loading()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon aria-hidden="true">save</mat-icon>
+        }
+        <span>{{ isEditMode() ? 'Update Product' : 'Save Product' }}</span>
+      </span>
+    </button>
+  </mat-dialog-actions>
+</form>

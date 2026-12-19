@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { ProductApiDto } from '../../../services/product-api.service';
 import { ProductList } from './product-list';
 
-const PRODUCTS_API_URL = 'http://192.168.1.6:8000/api/v1.0/products?include_archived=false';
+const PRODUCTS_API_URL = 'http://192.168.1.6:8000/api/v1.0/products?include_archived=true';
 
 const MOCK_API_PRODUCTS: ProductApiDto[] = [
   {
@@ -240,20 +240,27 @@ describe('ProductList', () => {
     expect(compiled.querySelector('.product-name')?.textContent?.trim()).toBe('Garden Trowel');
   });
 
-  it('should delete a product when confirmed in the dialog', () => {
+  it('should not render a delete button for products', () => {
+    flushProducts();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('button[aria-label="Delete product"]')).toBeNull();
+    expect(compiled.querySelectorAll('button[aria-label="Edit product"]').length).toBe(5);
+  });
+
+  it('should open edit dialog with productId when edit is clicked', () => {
     flushProducts();
     const dialog = (component as unknown as { dialog: MatDialog }).dialog;
     const dialogSpy = vi
       .spyOn(dialog, 'open')
-      .mockReturnValue({ afterClosed: () => of(true) } as MatDialogRef<unknown>);
+      .mockReturnValue({ afterClosed: () => of(false) } as MatDialogRef<unknown>);
 
     const target = component.products()[0];
-    component.deleteProduct(target);
-    fixture.detectChanges();
+    component.editProduct(target);
 
-    expect(dialogSpy).toHaveBeenCalled();
-    expect(component.products().length).toBe(5);
-    expect(component.products().some(item => item.id === target.id)).toBe(false);
+    expect(dialogSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ data: { productId: target.id } })
+    );
   });
 
   it('should paginate products using mat-paginator', () => {

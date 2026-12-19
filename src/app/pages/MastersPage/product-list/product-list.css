@@ -422,17 +422,6 @@
   border-color: #c7d2fe;
 }
 
-.action-btn-delete {
-  background-color: #fef0f0;
-  border: 1px solid #fad2d2;
-  color: #dc2626;
-}
-
-.action-btn-delete:hover {
-  background-color: #fde2e2;
-  border-color: #f5bcbc;
-}
-
 .empty-cell {
   padding: 48px 16px;
   text-align: center;
@@ -552,12 +541,6 @@
   background-color: #27272a;
   border-color: #3f3f46;
   color: #e4e4e7;
-}
-
-:host-context(.dark) .action-btn-delete {
-  background-color: rgba(127, 29, 29, 0.35);
-  border-color: rgba(185, 28, 28, 0.5);
-  color: #fca5a5;
 }
 
 @media (max-width: 760px) {

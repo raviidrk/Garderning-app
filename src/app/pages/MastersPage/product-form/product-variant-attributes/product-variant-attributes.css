@@ -1,0 +1,232 @@
+.attributes-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e2d24;
+}
+
+.field-label-optional {
+  font-weight: 500;
+  color: #6b7b70;
+}
+
+.attributes-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.attribute-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 11px;
+  border-radius: 9999px;
+  background-color: #e8f3ea;
+  border: 1px solid #cfe3d3;
+  color: #1e2d24;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.attribute-chip-text strong {
+  font-weight: 600;
+  color: #1b4332;
+}
+
+.attribute-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #4b6154;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.attribute-chip-remove:hover:not(:disabled) {
+  background-color: #d3e7d6;
+  color: #15221a;
+}
+
+.attribute-chip-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.attribute-chip-remove mat-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.add-attribute-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  border: 1px dashed #2d6a4f;
+  background-color: #ffffff;
+  color: #2d6a4f;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.add-attribute-btn:hover:not(:disabled) {
+  background-color: #f0f9f1;
+}
+
+.add-attribute-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.add-attribute-btn mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.attribute-draft-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #dce9de;
+  background-color: #f7fbf8;
+}
+
+.attribute-input {
+  flex: 1 1 120px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #d6e0d8;
+  background-color: #ffffff;
+  color: #16221b;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.attribute-input:focus {
+  border-color: #2d7a36;
+  box-shadow: 0 0 0 2px rgba(45, 122, 54, 0.12);
+}
+
+.attribute-draft-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.attr-save-btn,
+.attr-cancel-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.attr-save-btn {
+  border: 0;
+  background-color: #2d6a4f;
+  color: #ffffff;
+}
+
+.attr-save-btn:hover:not(:disabled) {
+  background-color: #1b4332;
+}
+
+.attr-cancel-btn {
+  border: 1px solid #d6e0d8;
+  background-color: #ffffff;
+  color: #4b5c52;
+}
+
+.attr-cancel-btn:hover:not(:disabled) {
+  background-color: #f3f6f4;
+}
+
+.attribute-error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #dc2626;
+}
+
+/* Dark theme support */
+:host-context(.dark) .field-label {
+  color: #f4f4f5;
+}
+
+:host-context(.dark) .field-label-optional {
+  color: #a1a1aa;
+}
+
+:host-context(.dark) .attribute-chip {
+  background-color: #1e2d24;
+  border-color: #2a3e31;
+  color: #e4e4e7;
+}
+
+:host-context(.dark) .attribute-chip-text strong {
+  color: #86efac;
+}
+
+:host-context(.dark) .attribute-chip-remove {
+  color: #a1a1aa;
+}
+
+:host-context(.dark) .attribute-chip-remove:hover:not(:disabled) {
+  background-color: #2a3e31;
+  color: #f4f4f5;
+}
+
+:host-context(.dark) .add-attribute-btn {
+  background-color: transparent;
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+:host-context(.dark) .attribute-draft-row {
+  background-color: #202023;
+  border-color: #3f3f46;
+}
+
+:host-context(.dark) .attribute-input {
+  background-color: #27272a;
+  border-color: #3f3f46;
+  color: #f4f4f5;
+}
+
+:host-context(.dark) .attr-cancel-btn {
+  background-color: #27272a;
+  border-color: #3f3f46;
+  color: #e4e4e7;
+}

@@ -1,0 +1,80 @@
+<div class="attributes-editor">
+  <span class="field-label">
+    {{ label() }}
+    <span class="field-label-optional">(Optional)</span>
+  </span>
+
+  <div class="attributes-chips">
+    @for (attr of attributes(); track attr.key; let i = $index) {
+      <span class="attribute-chip">
+        <span class="attribute-chip-text">
+          <strong>{{ attr.key }}:</strong> {{ attr.value }}
+        </span>
+        <button
+          type="button"
+          class="attribute-chip-remove"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Remove ' + attr.key + ' attribute'"
+          (click)="removeAttribute(i)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </span>
+    }
+
+    @if (!adding()) {
+      <button
+        type="button"
+        class="add-attribute-btn"
+        [disabled]="disabled()"
+        (click)="openEditor()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        <span>Add Attribute</span>
+      </button>
+    }
+  </div>
+
+  @if (adding()) {
+    <div class="attribute-draft-row">
+      <input
+        type="text"
+        class="attribute-input"
+        placeholder="Name (e.g. Size)"
+        aria-label="Attribute name"
+        [ngModel]="draftKey()"
+        (ngModelChange)="draftKey.set($event)"
+        (keydown.enter)="$event.preventDefault(); addAttribute()"
+        (keydown.escape)="cancelEditor()" />
+
+      <input
+        type="text"
+        class="attribute-input"
+        placeholder="Value (e.g. Small)"
+        aria-label="Attribute value"
+        [ngModel]="draftValue()"
+        (ngModelChange)="draftValue.set($event)"
+        (keydown.enter)="$event.preventDefault(); addAttribute()"
+        (keydown.escape)="cancelEditor()" />
+
+      <div class="attribute-draft-actions">
+        <button
+          type="button"
+          class="attr-save-btn"
+          [disabled]="disabled()"
+          (click)="addAttribute()">
+          Add
+        </button>
+        <button
+          type="button"
+          class="attr-cancel-btn"
+          [disabled]="disabled()"
+          (click)="cancelEditor()">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="attribute-error" role="alert">{{ errorMessage() }}</p>
+    }
+  }
+</div>

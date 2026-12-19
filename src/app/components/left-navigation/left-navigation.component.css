@@ -19,42 +19,46 @@
   border-right: 1px solid rgba(116, 198, 157, 0.14);
 }
 
-/* ---------- Brand Lockup ---------- */
+/* ---------- Brand Emblem ---------- */
 .sidebar-brand-bar {
+  position: relative;
   display: flex;
-  height: 68px;
-  flex: 0 0 68px;
+  flex: 0 0 auto;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  border-bottom: 1px solid rgba(216, 243, 220, 0.1);
+  justify-content: center;
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid rgba(216, 243, 220, 0.12);
+  transition: padding 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sidebar-brand {
   display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
+  flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   color: inherit;
   text-decoration: none;
 }
 
 .sidebar-logo-ring {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
   overflow: hidden;
-  padding: 2px;
-  border: 2px solid rgba(116, 198, 157, 0.58);
+  border: 2.5px solid rgba(116, 198, 157, 0.65);
   border-radius: 50%;
-  background: var(--cream-100, #f7f4ec);
-  box-shadow: 0 4px 12px rgba(10, 22, 15, 0.25);
-  transition: transform 240ms ease, border-color 240ms ease;
+  background: #ede6d6;
+  box-shadow: 0 8px 22px rgba(10, 22, 15, 0.32);
+  transition:
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms ease,
+    border-color 240ms ease;
 }
 
 .sidebar-brand:hover .sidebar-logo-ring {
-  transform: scale(1.06);
+  transform: scale(1.04);
   border-color: var(--forest-400, #74c69d);
 }
 
@@ -62,65 +66,36 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
   object-fit: cover;
 }
 
-.sidebar-brand-copy {
-  display: flex;
-  min-width: 0;
-  max-width: 170px;
-  flex-direction: column;
-  gap: 3px;
-  overflow: hidden;
-  opacity: 1;
-  transition: max-width 220ms ease, opacity 140ms ease;
-}
-
-.sidebar-brand-name {
-  color: var(--cream-50, #fbf9f4);
-  font-family: var(--font-serif);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.05;
-  white-space: nowrap;
-}
-
-.sidebar-brand-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.sidebar-garden-pill {
+.sidebar-admin-badge {
   display: inline-flex;
+  max-height: 24px;
   align-items: center;
-  padding: 1px 6px;
+  padding: 2px 10px;
+  overflow: hidden;
   border: 1px solid rgba(200, 109, 81, 0.42);
-  border-radius: 4px;
+  border-radius: 9999px;
   color: #f3c6b4;
   background: rgba(184, 93, 56, 0.24);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.sidebar-admin-label {
-  color: #9fc6ad;
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
+  opacity: 1;
+  transition: max-height 200ms ease, padding 200ms ease, border-color 200ms ease, opacity 140ms ease;
 }
 
 .sidebar-mobile-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
   display: none;
   width: 32px;
   height: 32px;
-  flex: 0 0 32px;
   align-items: center;
   justify-content: center;
   border: 0;
@@ -373,18 +348,25 @@ nav a.active::before {
 }
 
 :host(.collapsed) .sidebar-brand-bar {
-  justify-content: center;
+  height: 68px;
   padding: 0;
 }
 
 :host(.collapsed) .sidebar-brand {
-  flex: 0 0 auto;
-  justify-content: center;
   gap: 0;
 }
 
-:host(.collapsed) .sidebar-brand-copy {
-  max-width: 0;
+:host(.collapsed) .sidebar-logo-ring {
+  width: 50px;
+  height: 50px;
+  border-width: 2px;
+}
+
+:host(.collapsed) .sidebar-admin-badge {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-color: transparent;
   opacity: 0;
 }
 
@@ -478,8 +460,9 @@ nav a:focus-visible,
 
 @media (prefers-reduced-motion: reduce) {
   :host,
-  .sidebar-brand-copy,
+  .sidebar-brand-bar,
   .sidebar-logo-ring,
+  .sidebar-admin-badge,
   .sidebar-collapse-pill,
   .sidebar-nav-section,
   .nav-caption,

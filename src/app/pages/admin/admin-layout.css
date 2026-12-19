@@ -362,14 +362,13 @@
   }
 
   .mobile-brand-mark {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
     overflow: hidden;
-    padding: 2px;
     border: 1.5px solid rgba(45, 106, 79, 0.55);
     border-radius: 50%;
-    background: #fff;
+    background: #ede6d6;
   }
 
   .mobile-brand-mark img {

@@ -1,17 +1,17 @@
 <aside class="admin-sidebar" [class.mobile-open]="isOpen()">
-  <!-- Brand Lockup -->
+  <!-- Centered Brand Emblem -->
   <div class="sidebar-brand-bar">
-    <a class="sidebar-brand" routerLink="/admin" (click)="close()" matTooltip="Babu Organic Admin" [matTooltipDisabled]="!isCollapsed()" matTooltipPosition="right">
+    <a
+      class="sidebar-brand"
+      routerLink="/admin"
+      (click)="close()"
+      matTooltip="Babu Organic Admin"
+      [matTooltipDisabled]="!isCollapsed()"
+      matTooltipPosition="right">
       <span class="sidebar-logo-ring">
         <img src="images/logo.jpg" alt="Babu Organic Garden logo" />
       </span>
-      <div class="sidebar-brand-copy">
-        <span class="sidebar-brand-name">Babu Organic</span>
-        <div class="sidebar-brand-meta">
-          <span class="sidebar-garden-pill">Garden</span>
-          <span class="sidebar-admin-label">Admin</span>
-        </div>
-      </div>
+      <span class="sidebar-admin-badge">Admin</span>
     </a>
 
     <button

@@ -14,6 +14,7 @@ import {
   throwError
 } from 'rxjs';
 
+import { environment } from '../../environments/environment';
 import {
   AccessTokenResponse,
   AdminSessionStatus,
@@ -21,11 +22,10 @@ import {
   UserProfile
 } from '../models/auth.model';
 
-export const API_BASE_URL = 'http://192.168.1.6:8000/api/v1.0';
+export const API_BASE_URL = environment.apiBaseUrl;
 
 const REMEMBERED_EMAIL_KEY = 'bog_admin_remembered_email';
 const EXPIRY_BUFFER_MS = 30_000;
-const MIN_REFRESH_DELAY_MS = 5_000;
 const ADMIN_ROLES = new Set(['admin', 'super_admin', 'superadmin', 'administrator']);
 
 @Injectable({
@@ -40,7 +40,6 @@ export class AuthService {
 
   private readonly accessTokenState = signal<string | null>(null);
   private tokenExpiresAt = 0;
-  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
   private refreshInFlight$: Observable<string> | null = null;
 
   readonly currentUser = signal<UserProfile | null>(null);
@@ -218,7 +217,6 @@ export class AuthService {
   }
 
   clearSession(): void {
-    this.clearRefreshTimer();
     this.accessTokenState.set(null);
     this.tokenExpiresAt = 0;
     this.currentUser.set(null);
@@ -276,41 +274,6 @@ export class AuthService {
     const expiresInSeconds = Math.max(Number(response.expires_in) || 0, 0);
     this.accessTokenState.set(response.access_token);
     this.tokenExpiresAt = Date.now() + expiresInSeconds * 1000;
-    this.scheduleProactiveRefresh(expiresInSeconds);
-  }
-
-  private scheduleProactiveRefresh(expiresInSeconds: number): void {
-    this.clearRefreshTimer();
-    if (!this.isBrowser() || expiresInSeconds <= 0) {
-      return;
-    }
-
-    const expiresInMs = expiresInSeconds * 1000;
-    const delayMs =
-      expiresInMs > EXPIRY_BUFFER_MS + MIN_REFRESH_DELAY_MS
-        ? expiresInMs - EXPIRY_BUFFER_MS
-        : Math.max(Math.floor(expiresInMs * 0.8), 1_000);
-
-    this.refreshTimer = setTimeout(() => {
-      if (!this.accessTokenState()) {
-        return;
-      }
-      this.refreshToken().subscribe({
-        error: err => {
-          const status = err instanceof HttpErrorResponse ? err.status : 0;
-          if (status === 401) {
-            this.redirectToLogin('expired');
-          }
-        }
-      });
-    }, delayMs);
-  }
-
-  private clearRefreshTimer(): void {
-    if (this.refreshTimer !== null) {
-      clearTimeout(this.refreshTimer);
-      this.refreshTimer = null;
-    }
   }
 
   private revokeAndClear(): Observable<void> {

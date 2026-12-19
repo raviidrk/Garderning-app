@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../services/auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -32,7 +33,7 @@ describe('CategoryList', () => {
     fixture.detectChanges();
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true'
+      `${API_BASE_URL}/category?include_inactive=true`
     );
     req.flush({
       items: [
@@ -116,7 +117,7 @@ describe('CategoryList', () => {
     component.editCategory(component.categories()[0]);
 
     const detailReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category/CAT000001?include_inactive=true'
+      `${API_BASE_URL}/category/CAT000001?include_inactive=true`
     );
     expect(detailReq.request.method).toBe('GET');
     detailReq.flush({
@@ -157,13 +158,13 @@ describe('CategoryList', () => {
   it('should reactivate an inactive category with minimal PATCH and refresh the list', () => {
     component.activateCategory(component.categories()[1]);
 
-    const patchReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000002');
+    const patchReq = httpMock.expectOne(`${API_BASE_URL}/category/CAT000002`);
     expect(patchReq.request.method).toBe('PATCH');
     expect(patchReq.request.body).toEqual({ is_active: true });
     patchReq.flush({ status: 'Success', msg: 'Category updated' });
 
     const reloadReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true'
+      `${API_BASE_URL}/category?include_inactive=true`
     );
     reloadReq.flush({
       items: [
@@ -183,13 +184,13 @@ describe('CategoryList', () => {
 
     component.deleteCategory(component.categories()[0]);
 
-    const patchReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    const patchReq = httpMock.expectOne(`${API_BASE_URL}/category/CAT000001`);
     expect(patchReq.request.method).toBe('PATCH');
     expect(patchReq.request.body).toEqual({ is_active: false });
     patchReq.flush({ status: 'Success', msg: 'Category updated' });
 
     const reloadReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true'
+      `${API_BASE_URL}/category?include_inactive=true`
     );
     reloadReq.flush({ items: [] });
     expect(dialogSpy).toHaveBeenCalled();

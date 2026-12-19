@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../services/auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -8,7 +9,7 @@ import { of } from 'rxjs';
 import { ProductApiDto } from '../../../services/product-api.service';
 import { ProductList } from './product-list';
 
-const PRODUCTS_API_URL = 'http://192.168.1.6:8000/api/v1.0/products?include_archived=true';
+const PRODUCTS_API_URL = `${API_BASE_URL}/products?include_archived=true`;
 
 const MOCK_API_PRODUCTS: ProductApiDto[] = [
   {

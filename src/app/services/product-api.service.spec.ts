@@ -1,3 +1,4 @@
+import { API_BASE_URL } from './auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -29,7 +30,7 @@ describe('ProductApiService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products?include_archived=false'
+      `${API_BASE_URL}/products?include_archived=false`
     );
     expect(req.request.method).toBe('GET');
 
@@ -135,7 +136,7 @@ describe('ProductApiService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products?include_archived=true'
+      `${API_BASE_URL}/products?include_archived=true`
     );
     req.flush({ detail: 'Unable to load products' }, { status: 500, statusText: 'Server Error' });
 
@@ -168,7 +169,7 @@ describe('ProductApiService', () => {
         productId = res.data.product_id;
       });
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/products');
+    const req = httpMock.expectOne(`${API_BASE_URL}/products`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body.status).toBe('ACTIVE');
     expect(req.request.body.variants[0].attributes).toEqual({ Size: 'Small', Color: 'Red' });
@@ -206,7 +207,7 @@ describe('ProductApiService', () => {
       });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000100/variants/VAR000100/images'
+      `${API_BASE_URL}/products/PROD000100/variants/VAR000100/images`
     );
     expect(req.request.method).toBe('POST');
     expect(req.request.body instanceof FormData).toBe(true);
@@ -253,7 +254,7 @@ describe('ProductApiService', () => {
       msg = res.msg;
     });
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/products/PROD000100');
+    const req = httpMock.expectOne(`${API_BASE_URL}/products/PROD000100`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ status: 'ACTIVE' });
 
@@ -271,7 +272,7 @@ describe('ProductApiService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000100?include_nonactive=true'
+      `${API_BASE_URL}/products/PROD000100?include_nonactive=true`
     );
     expect(req.request.method).toBe('GET');
     req.flush({
@@ -317,7 +318,7 @@ describe('ProductApiService', () => {
       .subscribe();
 
     const patchVarReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000100/variants'
+      `${API_BASE_URL}/products/PROD000100/variants`
     );
     expect(patchVarReq.request.method).toBe('PATCH');
     expect(patchVarReq.request.body).toEqual({
@@ -327,7 +328,7 @@ describe('ProductApiService', () => {
 
     service.deleteVariantImage('PROD000100', 'VAR001', 'IMG001').subscribe();
     const delImgReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000100/variants/VAR001/images/IMG001'
+      `${API_BASE_URL}/products/PROD000100/variants/VAR001/images/IMG001`
     );
     expect(delImgReq.request.method).toBe('DELETE');
     delImgReq.flush({ status: 'Success', msg: 'Deleted' });

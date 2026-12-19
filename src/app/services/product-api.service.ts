@@ -2,6 +2,8 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 
+import { API_BASE_URL } from './auth.service';
+
 export type ProductApiStatus = 'Active' | 'Draft' | 'Archived';
 
 export interface ProductApiCategoryDto {
@@ -246,7 +248,7 @@ export interface ProductImageBatchResponse {
 })
 export class ProductApiService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://192.168.1.6:8000/api/v1.0';
+  private readonly apiUrl = API_BASE_URL;
   private readonly baseUrl = `${this.apiUrl}/products`;
 
   getAll(includeArchived = false): Observable<ProductApiItem[]> {

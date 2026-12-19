@@ -418,6 +418,10 @@
   font-size: 14px;
 }
 
+#admin-password::-ms-reveal {
+  display: none;
+}
+
 .input-shell input::placeholder {
   color: #8b9990;
 }

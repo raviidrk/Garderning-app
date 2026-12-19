@@ -19,6 +19,7 @@ import {
   SubcategoryRequest,
   SubcategoryUpdatePayload
 } from '../models/category.model';
+import { API_BASE_URL } from './auth.service';
 import { CategoryApi } from './category-api';
 
 interface ListResponse<T> {
@@ -30,7 +31,7 @@ interface ListResponse<T> {
 })
 export class CategoryService implements CategoryApi {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://192.168.1.6:8000/api/v1.0';
+  private readonly apiUrl = API_BASE_URL;
   private readonly baseUrl = `${this.apiUrl}/category`;
   private readonly subcategoryUrl = `${this.apiUrl}/subcategory`;
 

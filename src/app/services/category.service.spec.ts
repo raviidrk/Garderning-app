@@ -1,3 +1,4 @@
+import { API_BASE_URL } from './auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -39,7 +40,7 @@ describe('CategoryService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true'
+      `${API_BASE_URL}/category?include_inactive=true`
     );
     expect(req.request.method).toBe('GET');
 
@@ -69,7 +70,7 @@ describe('CategoryService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false'
+      `${API_BASE_URL}/category?include_inactive=false`
     );
     expect(req.request.method).toBe('GET');
     req.flush({ items: [] });
@@ -96,7 +97,7 @@ describe('CategoryService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category/CAT000001?include_inactive=true'
+      `${API_BASE_URL}/category/CAT000001?include_inactive=true`
     );
     expect(req.request.method).toBe('GET');
 
@@ -139,7 +140,7 @@ describe('CategoryService', () => {
         expect(response).toEqual({ status: 'Success', msg: 'Category created' });
       });
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category');
+    const req = httpMock.expectOne(`${API_BASE_URL}/category`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       name: 'Vegetables',
@@ -166,7 +167,7 @@ describe('CategoryService', () => {
     });
 
     expect(errorMsg).toBe('Category image is required.');
-    httpMock.expectNone('http://192.168.1.6:8000/api/v1.0/category');
+    httpMock.expectNone(`${API_BASE_URL}/category`);
   });
 
   it('should update a category with partial PATCH /category/{category_id}', () => {
@@ -178,7 +179,7 @@ describe('CategoryService', () => {
         expect(response).toEqual({ status: 'Success', msg: 'Category updated' });
       });
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    const req = httpMock.expectOne(`${API_BASE_URL}/category/CAT000001`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ is_active: false });
     req.flush({ status: 'Success', msg: 'Category updated' });
@@ -201,7 +202,7 @@ describe('CategoryService', () => {
       })
       .subscribe();
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    const req = httpMock.expectOne(`${API_BASE_URL}/category/CAT000001`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({
       name: 'Fresh Vegetables',
@@ -227,7 +228,7 @@ describe('CategoryService', () => {
       })
       .subscribe();
 
-    const patchWithImage = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    const patchWithImage = httpMock.expectOne(`${API_BASE_URL}/category/CAT000001`);
     expect(patchWithImage.request.method).toBe('PATCH');
     expect(patchWithImage.request.body.image_data).toBe('iVBORw0KGgo=');
     expect(patchWithImage.request.body.image_content_type).toBe('image/png');
@@ -241,7 +242,7 @@ describe('CategoryService', () => {
       .subscribe();
 
     const patchWithoutImage = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category/CAT000001'
+      `${API_BASE_URL}/category/CAT000001`
     );
     expect(patchWithoutImage.request.method).toBe('PATCH');
     expect(patchWithoutImage.request.body.image_data).toBeNull();
@@ -257,7 +258,7 @@ describe('CategoryService', () => {
       }
     });
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    const req = httpMock.expectOne(`${API_BASE_URL}/category/CAT000001`);
     expect(req.request.method).toBe('DELETE');
     req.flush(null, { status: 204, statusText: 'No Content' });
     expect(completed).toBe(true);
@@ -281,7 +282,7 @@ describe('CategoryService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true&category_id=CAT000001'
+      `${API_BASE_URL}/subcategory?include_inactive=true&category_id=CAT000001`
     );
     expect(req.request.method).toBe('GET');
     req.flush({
@@ -312,7 +313,7 @@ describe('CategoryService', () => {
         expect(response).toEqual({ status: 'Success', msg: 'Subcategory created' });
       });
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory');
+    const req = httpMock.expectOne(`${API_BASE_URL}/subcategory`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       category_id: 'CAT000001',
@@ -332,7 +333,7 @@ describe('CategoryService', () => {
         expect(response).toEqual({ status: 'Success', msg: 'Subcategory updated' });
       });
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    const req = httpMock.expectOne(`${API_BASE_URL}/subcategory/SUB000001`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ is_active: true });
     req.flush({ status: 'Success', msg: 'Subcategory updated' });
@@ -341,7 +342,7 @@ describe('CategoryService', () => {
   it('should delete a subcategory without modified_by query parameter', () => {
     service.deleteSubcategory('SUB000001').subscribe();
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    const req = httpMock.expectOne(`${API_BASE_URL}/subcategory/SUB000001`);
     expect(req.request.method).toBe('DELETE');
     expect(req.request.params.keys().length).toBe(0);
     req.flush(null, { status: 204, statusText: 'No Content' });
@@ -354,7 +355,7 @@ describe('CategoryService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true'
+      `${API_BASE_URL}/category?include_inactive=true`
     );
     req.flush({
       items: [

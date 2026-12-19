@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../services/auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -16,7 +17,7 @@ describe('SubcategoryList', () => {
 
   const flushInitialData = (): void => {
     const catReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false'
+      `${API_BASE_URL}/category?include_inactive=false`
     );
     expect(catReq.request.method).toBe('GET');
     catReq.flush({
@@ -27,7 +28,7 @@ describe('SubcategoryList', () => {
     });
 
     const subReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true'
+      `${API_BASE_URL}/subcategory?include_inactive=true`
     );
     expect(subReq.request.method).toBe('GET');
     subReq.flush({
@@ -99,7 +100,7 @@ describe('SubcategoryList', () => {
     component.editCategory(row);
 
     const detailReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category/CAT000001?include_inactive=true'
+      `${API_BASE_URL}/category/CAT000001?include_inactive=true`
     );
     expect(detailReq.request.method).toBe('GET');
     detailReq.flush({
@@ -129,14 +130,14 @@ describe('SubcategoryList', () => {
     );
 
     const reloadCatReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false'
+      `${API_BASE_URL}/category?include_inactive=false`
     );
     reloadCatReq.flush({
       items: [{ category_id: 'CAT000001', name: 'Updated Garden Tools', is_active: true }]
     });
 
     const reloadSubReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true'
+      `${API_BASE_URL}/subcategory?include_inactive=true`
     );
     reloadSubReq.flush({
       items: [
@@ -161,7 +162,7 @@ describe('SubcategoryList', () => {
     editButton.click();
 
     const detailReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category/CAT000001?include_inactive=true'
+      `${API_BASE_URL}/category/CAT000001?include_inactive=true`
     );
     detailReq.flush({
       category_id: 'CAT000001',
@@ -197,20 +198,20 @@ describe('SubcategoryList', () => {
 
     component.activateSubcategory(component.filteredRows()[0]);
 
-    const patchReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    const patchReq = httpMock.expectOne(`${API_BASE_URL}/subcategory/SUB000001`);
     expect(patchReq.request.method).toBe('PATCH');
     expect(patchReq.request.body).toEqual({ is_active: true });
     patchReq.flush({ status: 'Success', msg: 'Subcategory updated' });
 
     const reloadCatReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false'
+      `${API_BASE_URL}/category?include_inactive=false`
     );
     reloadCatReq.flush({
       items: [{ category_id: 'CAT000001', name: 'Garden Tools', is_active: true }]
     });
 
     const reloadSubReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true'
+      `${API_BASE_URL}/subcategory?include_inactive=true`
     );
     reloadSubReq.flush({
       items: [
@@ -234,16 +235,16 @@ describe('SubcategoryList', () => {
 
     component.deleteSubcategory(component.filteredRows()[0]);
 
-    const deleteReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    const deleteReq = httpMock.expectOne(`${API_BASE_URL}/subcategory/SUB000001`);
     expect(deleteReq.request.method).toBe('DELETE');
     expect(deleteReq.request.params.keys().length).toBe(0);
     deleteReq.flush(null, { status: 204, statusText: 'No Content' });
 
     httpMock
-      .expectOne('http://192.168.1.6:8000/api/v1.0/category?include_inactive=false')
+      .expectOne(`${API_BASE_URL}/category?include_inactive=false`)
       .flush({ items: [] });
     httpMock
-      .expectOne('http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true')
+      .expectOne(`${API_BASE_URL}/subcategory?include_inactive=true`)
       .flush({ items: [] });
   });
 

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../services/auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -61,7 +62,7 @@ describe('CategoryForm', () => {
     fixture.detectChanges();
 
     expect(component.imageError()).toBe('Category image is required.');
-    httpMock.expectNone('http://192.168.1.6:8000/api/v1.0/category');
+    httpMock.expectNone(`${API_BASE_URL}/category`);
   });
 
   it('should update image preview signal immediately on file select and clear on remove', async () => {
@@ -203,7 +204,7 @@ describe('CategoryForm', () => {
     expect(fixture.nativeElement.querySelector('button[aria-label="Remove subcategory"]')).toBeNull();
 
     component.activateSubcategory(0);
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    const req = httpMock.expectOne(`${API_BASE_URL}/subcategory/SUB000001`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ is_active: true });
     req.flush({ status: 'Success', msg: 'Subcategory updated' });

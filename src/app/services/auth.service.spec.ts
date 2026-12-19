@@ -170,4 +170,36 @@ describe('AuthService & authInterceptor', () => {
 
     expect(status).toBe('unauthenticated');
   });
+
+  it('does not refresh in the background after token expiration and refreshes only on the next request', () => {
+    vi.useFakeTimers();
+    try {
+      service.login({ email: 'admin@babuorganic.com', password: 'secret' }).subscribe();
+      httpMock
+        .expectOne(`${API_BASE_URL}/auth/login`)
+        .flush({ access_token: 'tok-old', token_type: 'bearer', expires_in: 60 });
+      httpMock.expectOne(`${API_BASE_URL}/users/me`).flush(ADMIN_USER);
+
+      // Advance well past token expiration with no user operations.
+      vi.advanceTimersByTime(120_000);
+      httpMock.expectNone(`${API_BASE_URL}/auth/refresh`);
+      expect(service.isTokenExpired()).toBe(true);
+
+      // Triggering an API request refreshes on demand before sending the request.
+      let items: unknown;
+      http.get(`${API_BASE_URL}/category`).subscribe(res => (items = res));
+
+      const refreshReq = httpMock.expectOne(`${API_BASE_URL}/auth/refresh`);
+      expect(refreshReq.request.withCredentials).toBe(true);
+      refreshReq.flush({ access_token: 'tok-new', token_type: 'bearer', expires_in: 900 });
+
+      const apiReq = httpMock.expectOne(`${API_BASE_URL}/category`);
+      expect(apiReq.request.headers.get('Authorization')).toBe('Bearer tok-new');
+      apiReq.flush({ items: [] });
+
+      expect(items).toEqual({ items: [] });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

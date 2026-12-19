@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../services/auth.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -187,7 +188,7 @@ describe('ProductForm', () => {
 
     component.submit();
 
-    const createReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/products');
+    const createReq = httpMock.expectOne(`${API_BASE_URL}/products`);
     expect(createReq.request.method).toBe('POST');
     expect(createReq.request.body).toEqual({
       name: 'Rose Plant',
@@ -220,7 +221,7 @@ describe('ProductForm', () => {
     });
 
     const uploadReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000101/variants/VAR000101/images'
+      `${API_BASE_URL}/products/PROD000101/variants/VAR000101/images`
     );
     expect(uploadReq.request.method).toBe('POST');
     expect(uploadReq.request.body instanceof FormData).toBe(true);
@@ -240,7 +241,7 @@ describe('ProductForm', () => {
     uploadReq.flush({ results: [], succeeded: 1, failed: 0 });
     expect(dialogOpenSpy).toHaveBeenCalled();
 
-    const patchReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/products/PROD000101');
+    const patchReq = httpMock.expectOne(`${API_BASE_URL}/products/PROD000101`);
     expect(patchReq.request.method).toBe('PATCH');
     expect(patchReq.request.body).toEqual({ status: 'ACTIVE' });
     patchReq.flush({ status: 'Success', msg: 'Product updated' });
@@ -281,7 +282,7 @@ describe('ProductForm', () => {
 
     component.submit();
 
-    const createReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/products');
+    const createReq = httpMock.expectOne(`${API_BASE_URL}/products`);
     expect(createReq.request.body.status).toBe('DRAFT');
     createReq.flush({
       status: 'success',
@@ -295,12 +296,12 @@ describe('ProductForm', () => {
     });
 
     const uploadReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000102/variants/VAR000102/images'
+      `${API_BASE_URL}/products/PROD000102/variants/VAR000102/images`
     );
     uploadReq.flush({ results: [], succeeded: 1, failed: 0 });
 
     expect(dialogOpenSpy).toHaveBeenCalled();
-    httpMock.expectNone('http://192.168.1.6:8000/api/v1.0/products/PROD000102');
+    httpMock.expectNone(`${API_BASE_URL}/products/PROD000102`);
     expect(dialogCloseSpy).toHaveBeenCalledWith({
       saved: true,
       published: false,
@@ -359,7 +360,7 @@ describe('ProductForm (Edit Mode)', () => {
     fixture.detectChanges();
 
     const getReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000200?include_nonactive=true'
+      `${API_BASE_URL}/products/PROD000200?include_nonactive=true`
     );
     expect(getReq.request.method).toBe('GET');
     getReq.flush(MOCK_PRODUCT_DETAIL);
@@ -392,19 +393,19 @@ describe('ProductForm (Edit Mode)', () => {
     const remaining = component.variants()[0].images.filter(img => img.imageId !== 'IMG202');
     component.updateVariantImages(variantUid, remaining);
     httpMock.expectNone(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000200/variants/VAR200/images/IMG202'
+      `${API_BASE_URL}/products/PROD000200/variants/VAR200/images/IMG202`
     );
 
     component.submit();
 
     const patchProductReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000200'
+      `${API_BASE_URL}/products/PROD000200`
     );
     expect(patchProductReq.request.method).toBe('PATCH');
     expect(patchProductReq.request.body).toEqual({ status: 'ACTIVE' });
 
     const patchVarReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000200/variants'
+      `${API_BASE_URL}/products/PROD000200/variants`
     );
     expect(patchVarReq.request.method).toBe('PATCH');
     expect(patchVarReq.request.body).toEqual({
@@ -412,7 +413,7 @@ describe('ProductForm (Edit Mode)', () => {
     });
 
     const delImgReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000200/variants/VAR200/images/IMG202'
+      `${API_BASE_URL}/products/PROD000200/variants/VAR200/images/IMG202`
     );
     expect(delImgReq.request.method).toBe('DELETE');
 
@@ -437,10 +438,10 @@ describe('ProductForm (Edit Mode)', () => {
     component.submit();
 
     const patchProductReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000200'
+      `${API_BASE_URL}/products/PROD000200`
     );
     const patchVarReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000200/variants'
+      `${API_BASE_URL}/products/PROD000200/variants`
     );
 
     patchProductReq.flush({ status: 'Success', msg: 'Updated' });
@@ -451,7 +452,7 @@ describe('ProductForm (Edit Mode)', () => {
     expect(component.errorMessage()).toContain('Invalid price');
 
     const reloadReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/products/PROD000200?include_nonactive=true'
+      `${API_BASE_URL}/products/PROD000200?include_nonactive=true`
     );
     expect(reloadReq.request.method).toBe('GET');
     reloadReq.flush({

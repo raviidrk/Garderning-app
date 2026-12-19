@@ -1,5 +1,5 @@
 <div class="admin-shell">
-  <app-left-navigation #navigation [class.collapsed]="navigation.isCollapsed()" />
+  <app-left-navigation #navigation />
 
   @if (navigation.isOpen()) {
     <button
@@ -10,22 +10,38 @@
     </button>
   }
 
-  <div class="admin-main">
+  <div class="admin-main" [class.sidebar-collapsed]="navigation.isCollapsed()">
     <header class="admin-topbar">
-      <a class="header-brand" routerLink="/admin">
-        <span class="header-brand-mark">
-          <img src="images/logo.jpg" alt="" />
-        </span>
-        <div class="header-brand-copy">
-          <div class="header-brand-title">
-            <span class="header-brand-name" >BABU ORGANIC</span>
-            <span class="header-brand-subtitle">GARDEN</span>
-          </div>
-          <span class="header-admin">Admin</span>
-        </div>
-      </a>
+      <!-- Left: Mobile trigger + logo OR Desktop breadcrumb -->
+      <div class="topbar-leading">
+        <button
+          class="mobile-menu-button"
+          type="button"
+          aria-label="Open navigation"
+          [attr.aria-expanded]="navigation.isOpen()"
+          (click)="navigation.toggle()">
+          <mat-icon aria-hidden="true">menu</mat-icon>
+        </button>
 
+        <a class="mobile-brand" routerLink="/admin">
+          <span class="mobile-brand-mark">
+            <img src="images/logo.jpg" alt="Babu Organic Garden logo" />
+          </span>
+          <span class="mobile-brand-title">{{ currentSectionLabel() }}</span>
+        </a>
 
+        <nav class="topbar-breadcrumb" aria-label="Breadcrumb">
+          <a routerLink="/admin" class="breadcrumb-root">Admin</a>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="breadcrumb-current" aria-current="page">{{ currentSectionLabel() }}</span>
+          <span class="live-badge">
+            <span class="live-dot" aria-hidden="true"></span>
+            Live
+          </span>
+        </nav>
+      </div>
+
+      <!-- Right: Notifications, Profile -->
       <div class="topbar-actions">
         <div class="popover-anchor">
           <button
@@ -33,12 +49,12 @@
             type="button"
             aria-label="Notifications"
             [attr.aria-expanded]="notificationsOpen()"
-            (click)="notificationsOpen.update(open => !open); profileOpen.set(false)">
+            (click)="toggleNotifications()">
             <mat-icon aria-hidden="true">notifications_none</mat-icon>
-            <span class="notification-dot"></span>
+            <span class="notification-dot" aria-hidden="true"></span>
           </button>
           @if (notificationsOpen()) {
-            <div class="notification-popover">
+            <div class="notification-popover" role="region" aria-label="Notifications">
               <strong>Notifications</strong>
               <p>You're all caught up.</p>
             </div>
@@ -51,19 +67,23 @@
             type="button"
             aria-label="Open profile menu"
             [attr.aria-expanded]="profileOpen()"
-            (click)="profileOpen.update(open => !open); notificationsOpen.set(false)">
-            <span class="avatar">{{ userInitials() }}</span>
-            <span class="profile-name">{{ userDisplayName() }}</span>
-            <mat-icon aria-hidden="true">expand_more</mat-icon>
+            (click)="toggleProfile()">
+            <span class="avatar" aria-hidden="true">{{ userInitials() }}</span>
+            <span class="profile-meta">
+              <span class="profile-name">{{ userDisplayName() }}</span>
+              <span class="profile-role">{{ userRoleLabel() }}</span>
+            </span>
+            <mat-icon class="profile-chevron" aria-hidden="true">expand_more</mat-icon>
           </button>
           @if (profileOpen()) {
-            <div class="profile-menu">
+            <div class="profile-menu" role="menu">
               <div class="profile-menu-heading">
                 <strong>{{ userDisplayName() }}</strong>
                 <span>{{ userRoleLabel() }}</span>
               </div>
               <button
                 type="button"
+                role="menuitem"
                 class="sign-out-button"
                 [disabled]="signingOut()"
                 (click)="signOut()">
@@ -76,15 +96,7 @@
       </div>
     </header>
 
-    <main class="admin-content" [class.sidebar-collapsed]="navigation.isCollapsed()">
-      <button
-        class="mobile-sidebar-trigger"
-        type="button"
-        aria-label="Open navigation"
-        (click)="navigation.toggle()">
-        <mat-icon aria-hidden="true">menu</mat-icon>
-        <span>Menu</span>
-      </button>
+    <main class="admin-content">
       <router-outlet></router-outlet>
     </main>
   </div>

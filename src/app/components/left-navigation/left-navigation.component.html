@@ -1,41 +1,78 @@
 <aside class="admin-sidebar" [class.mobile-open]="isOpen()">
+  <!-- Brand Lockup -->
+  <div class="sidebar-brand-bar">
+    <a class="sidebar-brand" routerLink="/admin" (click)="close()" matTooltip="Babu Organic Admin" [matTooltipDisabled]="!isCollapsed()" matTooltipPosition="right">
+      <span class="sidebar-logo-ring">
+        <img src="images/logo.jpg" alt="Babu Organic Garden logo" />
+      </span>
+      <div class="sidebar-brand-copy">
+        <span class="sidebar-brand-name">Babu Organic</span>
+        <div class="sidebar-brand-meta">
+          <span class="sidebar-garden-pill">Garden</span>
+          <span class="sidebar-admin-label">Admin</span>
+        </div>
+      </div>
+    </a>
+
+    <button
+      class="sidebar-mobile-close"
+      type="button"
+      aria-label="Close navigation"
+      (click)="close()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Floating Edge Collapse Toggle (Desktop) -->
   <button
-    class="sidebar-collapse-button"
+    class="sidebar-collapse-pill"
     type="button"
-    [attr.aria-label]="isCollapsed() ? 'Expand workspace menu' : 'Collapse workspace menu'"
+    [attr.aria-label]="isCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
+    [attr.aria-expanded]="!isCollapsed()"
     (click)="toggle()">
-    <span>Workspace Menu</span>
     <mat-icon aria-hidden="true">{{ isCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
   </button>
 
-  <nav aria-label="Admin navigation">
-    <a
-      routerLink="/admin"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      title="Dashboard"
-      (click)="close()">
-      <mat-icon aria-hidden="true">dashboard</mat-icon>
-      <span>Dashboard</span>
-    </a>
-    <a routerLink="/admin/categories" routerLinkActive="active" title="Categories" (click)="close()">
-      <mat-icon aria-hidden="true">grid_view</mat-icon>
-      <span>Categories</span>
-    </a>
-    <a routerLink="/admin/products" routerLinkActive="active" title="Products" (click)="close()">
-      <mat-icon aria-hidden="true">inventory_2</mat-icon>
-      <span>Products</span>
-    </a>
-  </nav>
+  <!-- Primary Navigation -->
+  <div class="sidebar-nav-section">
+    <p class="nav-caption">Workspace</p>
+    <nav aria-label="Admin navigation">
+      @for (item of navItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          [matTooltip]="item.label"
+          [matTooltipDisabled]="!isCollapsed()"
+          matTooltipPosition="right"
+          [attr.aria-label]="item.label"
+          (click)="close()">
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          <span class="nav-label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </div>
 
-  <a
-    class="storefront-link"
-    routerLink="/shop"
-    target="_blank"
-    rel="noopener"
-    title="View storefront">
-    <mat-icon aria-hidden="true">storefront</mat-icon>
-    <span>View storefront</span>
-    <mat-icon class="external-icon" aria-hidden="true">open_in_new</mat-icon>
-  </a>
+  <!-- Storefront Footer -->
+  <div class="sidebar-footer">
+    <a
+      class="storefront-link"
+      routerLink="/shop"
+      target="_blank"
+      rel="noopener"
+      matTooltip="View Storefront"
+      [matTooltipDisabled]="!isCollapsed()"
+      matTooltipPosition="right"
+      aria-label="View Storefront">
+      <mat-icon aria-hidden="true">storefront</mat-icon>
+      <span class="storefront-label">View Storefront</span>
+      <mat-icon class="external-icon" aria-hidden="true">open_in_new</mat-icon>
+    </a>
+
+    <div class="sidebar-tagline">
+      <span class="tagline-dot" aria-hidden="true"></span>
+      <span>A Farm Sustainability</span>
+    </div>
+  </div>
 </aside>

@@ -111,7 +111,7 @@ export class CategoryForm implements OnInit, OnChanges {
 
     name: ['', [
       Validators.required,
-      Validators.maxLength(100)
+      Validators.maxLength(150)
     ]],
 
     description: ['', Validators.maxLength(500)],
@@ -134,7 +134,7 @@ export class CategoryForm implements OnInit, OnChanges {
   private createSubcategoryGroup(subcategory?: Partial<Subcategory>): SubcategoryFormGroup {
     const group = this.fb.nonNullable.group({
       id: [subcategory?.id ?? ''],
-      name: [subcategory?.name ?? '', Validators.maxLength(100)],
+      name: [subcategory?.name ?? '', Validators.maxLength(150)],
       description: [subcategory?.description ?? '', Validators.maxLength(500)],
       isActive: [subcategory?.isActive ?? true]
     });
@@ -234,6 +234,26 @@ export class CategoryForm implements OnInit, OnChanges {
       return;
     }
 
+    const subcategoryId = subcategory.controls.id.value.trim();
+    if (this.category && subcategoryId) {
+      this.loading.set(true);
+      this.errorMessage.set('');
+      this.categoryApi.updateSubcategory(subcategoryId, { isActive: true }).subscribe({
+        next: () => {
+          subcategory.controls.isActive.setValue(true);
+          subcategory.controls.name.enable();
+          subcategory.controls.description.enable();
+          this.loading.set(false);
+          this.syncSubcategoryRows();
+        },
+        error: error => {
+          this.loading.set(false);
+          this.errorMessage.set(error.message || 'Unable to activate subcategory.');
+        }
+      });
+      return;
+    }
+
     subcategory.controls.isActive.setValue(true);
     subcategory.controls.name.enable();
     subcategory.controls.description.enable();
@@ -298,7 +318,12 @@ export class CategoryForm implements OnInit, OnChanges {
       sub => sub.isActive && !sub.name.trim() && Boolean(sub.description.trim())
     );
 
-    if (this.form.invalid || missingSubcategoryName || this.loading()) {
+    const missingImage = !this.category && !rawValue.imageData.trim() && !rawValue.imageUrl.trim();
+    if (missingImage) {
+      this.imageError.set('Category image is required.');
+    }
+
+    if (this.form.invalid || missingSubcategoryName || missingImage || this.loading()) {
       this.form.markAllAsTouched();
       if (missingSubcategoryName) {
         this.subcategoriesExpanded.set(true);
@@ -315,19 +340,16 @@ export class CategoryForm implements OnInit, OnChanges {
       .map(sub => ({
         ...(sub.id.trim() ? { id: sub.id.trim() } : {}),
         name: sub.name.trim(),
-        description: sub.description.trim(),
-        isActive: sub.isActive
+        description: sub.description.trim() || null
       }));
 
     const data: CategoryRequest = {
       name: rawValue.name,
-      description: rawValue.description,
+      description: rawValue.description.trim() || null,
       imageUrl: rawValue.imageUrl,
       imageData: rawValue.imageData,
       imageContentType: rawValue.imageContentType,
-      isActive: rawValue.isActive,
-      createdBy: this.category?.createdBy,
-      createdAt: this.category?.createdAt,
+      ...(this.category ? { isActive: rawValue.isActive } : {}),
       subcategories
     };
 

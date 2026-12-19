@@ -40,7 +40,7 @@
               <mat-error>Category name is required.</mat-error>
             }
             @if (form.controls.name.hasError('maxlength')) {
-              <mat-error>Maximum 100 characters allowed.</mat-error>
+              <mat-error>Maximum 150 characters allowed.</mat-error>
             }
           </mat-form-field>
         </div>
@@ -64,7 +64,12 @@
 
       <!-- Right Column: Category Image -->
       <div class="image-column">
-        <h3 class="section-heading image-section-heading">Category Image</h3>
+        <h3 class="section-heading image-section-heading">
+          Category Image
+          @if (!category) {
+            <span class="required-star" aria-hidden="true">*</span>
+          }
+        </h3>
 
         <div class="image-preview-frame">
           @if (imagePreviewUrl()) {

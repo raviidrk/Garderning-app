@@ -3,24 +3,26 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 
 import {
+  ApiSuccessResponse,
   Category,
   CategoryApiDto,
-  CategoryApiPayload,
+  CategoryCreatePayload,
   CategoryQuery,
   CategoryRequest,
+  CategorySubcategoryCreatePayload,
+  CategorySubcategoryPatchPayload,
   CategoryUpdatePayload,
   Subcategory,
   SubcategoryApiDto,
-  SubcategoryApiPayload,
-  SubcategoryRequest
+  SubcategoryCreatePayload,
+  SubcategoryQuery,
+  SubcategoryRequest,
+  SubcategoryUpdatePayload
 } from '../models/category.model';
 import { CategoryApi } from './category-api';
 
-interface CategoryCollectionResponse {
-  items?: CategoryApiDto[];
-  data?: CategoryApiDto[];
-  categories?: CategoryApiDto[];
-  results?: CategoryApiDto[];
+interface ListResponse<T> {
+  items: T[];
 }
 
 @Injectable({
@@ -30,72 +32,49 @@ export class CategoryService implements CategoryApi {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'http://192.168.1.6:8000/api/v1.0';
   private readonly baseUrl = `${this.apiUrl}/category`;
-  private readonly defaultUserId = 'USR000001';
+  private readonly subcategoryUrl = `${this.apiUrl}/subcategory`;
 
   getAll(query?: CategoryQuery): Observable<Category[]> {
     const includeInactive = query?.activeOnly ? 'false' : 'true';
-    const params = new HttpParams()
-      .set('include_inactive', includeInactive)
-      .set('offset', '0')
-      .set('limit', '100');
+    const params = new HttpParams().set('include_inactive', includeInactive);
 
     return this.http
-      .get<CategoryApiDto[] | CategoryCollectionResponse>(this.baseUrl, { params })
+      .get<ListResponse<CategoryApiDto>>(this.baseUrl, { params })
       .pipe(
-        map(response => this.extractCategories(response).map(dto => this.mapCategory(dto))),
+        map(response => (response?.items ?? []).map(dto => this.mapCategory(dto))),
         map(categories => this.applyQueryFilter(categories, query)),
         catchError(err => throwError(() => new Error(this.formatHttpError(err))))
       );
   }
 
-  getById(id: string): Observable<Category> {
+  getById(id: string, includeInactive = false): Observable<Category> {
+    const params = new HttpParams().set('include_inactive', String(includeInactive));
     return this.http
-      .get<CategoryApiDto>(`${this.baseUrl}/${encodeURIComponent(id)}`)
+      .get<CategoryApiDto>(`${this.baseUrl}/${encodeURIComponent(id)}`, { params })
       .pipe(
         map(dto => this.mapCategory(dto)),
         catchError(err => throwError(() => new Error(this.formatHttpError(err))))
       );
   }
 
-  create(data: CategoryRequest): Observable<Category> {
+  create(data: CategoryRequest): Observable<ApiSuccessResponse> {
+    let payload: CategoryCreatePayload;
+    try {
+      payload = this.toCreatePayload(data);
+    } catch (err) {
+      return throwError(() => (err instanceof Error ? err : new Error(String(err))));
+    }
+
     return this.http
-      .post<CategoryApiDto>(this.baseUrl, this.toApiPayload(data))
-      .pipe(
-        map(dto => this.mapCategory(dto)),
-        catchError(err => throwError(() => new Error(this.formatHttpError(err))))
-      );
+      .post<ApiSuccessResponse>(this.baseUrl, payload)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
   }
 
-  update(id: string, data: CategoryRequest): Observable<Category> {
+  update(id: string, data: CategoryRequest): Observable<ApiSuccessResponse> {
     const payload = this.toUpdatePayload(data);
     return this.http
-      .patch<CategoryApiDto | CategoryCollectionResponse | null>(
-        `${this.baseUrl}/${encodeURIComponent(id)}`,
-        payload
-      )
-      .pipe(
-        map(response => {
-          const dto = this.extractSingleCategory(response);
-          if (!dto) {
-            return {
-              id,
-              name: payload.name,
-              description: payload.description || undefined,
-              imageUrl: data.imageUrl || undefined,
-              imageData: payload.image_data || undefined,
-              imageContentType: payload.image_content_type || undefined,
-              isActive: payload.is_active,
-              createdBy: data.createdBy,
-              modifiedBy: payload.modified_by,
-              createdAt: payload.created_at,
-              updatedAt: payload.updated_at,
-              subcategories: this.mapSubcategoryFallback(id, data.subcategories)
-            };
-          }
-          return this.mapCategory(dto);
-        }),
-        catchError(err => throwError(() => new Error(this.formatHttpError(err))))
-      );
+      .patch<ApiSuccessResponse>(`${this.baseUrl}/${encodeURIComponent(id)}`, payload)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
   }
 
   delete(id: string): Observable<void> {
@@ -104,30 +83,64 @@ export class CategoryService implements CategoryApi {
       .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
   }
 
-  deleteSubcategory(id: string, modifiedBy: string): Observable<void> {
-    const params = new HttpParams().set('modified_by', modifiedBy);
+  getSubcategories(query?: SubcategoryQuery): Observable<Subcategory[]> {
+    const includeInactive = query?.activeOnly ? 'false' : 'true';
+    let params = new HttpParams().set('include_inactive', includeInactive);
+    if (query?.categoryId?.trim()) {
+      params = params.set('category_id', query.categoryId.trim());
+    }
+
     return this.http
-      .delete<void>(`${this.apiUrl}/subcategory/${encodeURIComponent(id)}`, { params })
+      .get<ListResponse<SubcategoryApiDto>>(this.subcategoryUrl, { params })
+      .pipe(
+        map(response => this.mapSubcategories(response?.items)),
+        catchError(err => throwError(() => new Error(this.formatHttpError(err))))
+      );
+  }
+
+  createSubcategory(data: SubcategoryRequest): Observable<ApiSuccessResponse> {
+    const categoryId = data.categoryId?.trim();
+    const name = data.name?.trim();
+    if (!categoryId || !name) {
+      return throwError(() => new Error('Category and subcategory name are required.'));
+    }
+
+    const payload: SubcategoryCreatePayload = {
+      category_id: categoryId,
+      name,
+      description: data.description?.trim() || null
+    };
+
+    return this.http
+      .post<ApiSuccessResponse>(this.subcategoryUrl, payload)
       .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
   }
 
-  private extractSingleCategory(
-    response: CategoryApiDto | CategoryCollectionResponse | null
-  ): CategoryApiDto | null {
-    if (!response) {
-      return null;
+  updateSubcategory(id: string, data: SubcategoryRequest): Observable<ApiSuccessResponse> {
+    const payload: SubcategoryUpdatePayload = {};
+
+    if (data.categoryId !== undefined) {
+      payload.category_id = data.categoryId.trim() || null;
+    }
+    if (data.name !== undefined) {
+      payload.name = data.name.trim() || null;
+    }
+    if (data.description !== undefined) {
+      payload.description = data.description?.trim() || null;
+    }
+    if (data.isActive !== undefined) {
+      payload.is_active = data.isActive;
     }
 
-    if ('id' in response && typeof response.id === 'string') {
-      return response;
-    }
+    return this.http
+      .patch<ApiSuccessResponse>(`${this.subcategoryUrl}/${encodeURIComponent(id)}`, payload)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
+  }
 
-    const wrapped = (response as CategoryCollectionResponse).data;
-    if (wrapped && !Array.isArray(wrapped) && typeof wrapped === 'object' && 'id' in wrapped) {
-      return wrapped as CategoryApiDto;
-    }
-
-    return null;
+  deleteSubcategory(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.subcategoryUrl}/${encodeURIComponent(id)}`)
+      .pipe(catchError(err => throwError(() => new Error(this.formatHttpError(err)))));
   }
 
   private formatHttpError(error: unknown): string {
@@ -164,16 +177,6 @@ export class CategoryService implements CategoryApi {
     return error instanceof Error ? error.message : 'An unexpected error occurred';
   }
 
-  private extractCategories(
-    response: CategoryApiDto[] | CategoryCollectionResponse
-  ): CategoryApiDto[] {
-    if (Array.isArray(response)) {
-      return response;
-    }
-
-    return response?.items ?? response?.data ?? response?.categories ?? response?.results ?? [];
-  }
-
   private applyQueryFilter(categories: Category[], query?: CategoryQuery): Category[] {
     let result = categories;
 
@@ -192,23 +195,22 @@ export class CategoryService implements CategoryApi {
   }
 
   private mapCategory(dto: CategoryApiDto): Category {
-    const resolved = this.resolveImageParts(
-      dto.image_data ?? dto.image_url ?? dto.imageUrl,
-      dto.image_content_type
-    );
+    const resolved = this.resolveImageParts(dto.image_data, dto.image_content_type);
     return {
-      id: dto.id,
+      id: dto.category_id,
       name: dto.name,
       description: dto.description ?? undefined,
       imageUrl: resolved.imageUrl,
       imageData: resolved.imageData,
       imageContentType: resolved.imageContentType,
-      isActive: this.mapIsActive(dto.is_active ?? dto.isActive),
+      isActive: Boolean(dto.is_active),
       createdBy: dto.created_by ?? undefined,
       modifiedBy: dto.modified_by ?? undefined,
-      createdAt: dto.created_at ?? dto.createdAt ?? '',
-      updatedAt: dto.updated_at ?? dto.updatedAt ?? undefined,
-      subcategories: this.mapSubcategories(dto.subcategories)
+      createdAt: dto.created_at ?? '',
+      updatedAt: dto.modified_at ?? undefined,
+      productCount: dto.product_count,
+      subCategoryCount: dto.sub_category_count,
+      subcategories: dto.sub_categories ? this.mapSubcategories(dto.sub_categories) : undefined
     };
   }
 
@@ -220,107 +222,99 @@ export class CategoryService implements CategoryApi {
     return dtos
       .filter((item): item is SubcategoryApiDto => Boolean(item && item.name?.trim()))
       .map(item => ({
-        id: item.id ?? undefined,
-        categoryId: item.category_id ?? item.categoryId ?? undefined,
+        id: item.subcategory_id ?? undefined,
+        categoryId: item.category_id ?? undefined,
         name: item.name,
         description: item.description ?? undefined,
-        isActive: this.mapIsActive(item.is_active ?? item.isActive),
+        isActive: Boolean(item.is_active),
         createdBy: item.created_by ?? undefined,
         modifiedBy: item.modified_by ?? undefined,
         createdAt: item.created_at ?? undefined,
-        updatedAt: item.updated_at ?? undefined
+        updatedAt: item.modified_at ?? undefined
       }));
   }
 
-  private mapSubcategoryFallback(
-    categoryId: string,
+  private toCreateSubcategoryPayloads(
     subcategories?: SubcategoryRequest[]
-  ): Subcategory[] {
+  ): CategorySubcategoryCreatePayload[] {
     if (!Array.isArray(subcategories)) {
       return [];
     }
 
     return subcategories
-      .filter(sub => sub.name?.trim())
+      .filter(sub => Boolean(sub.name?.trim()))
       .map(sub => ({
-        id: sub.id?.trim() || undefined,
-        categoryId,
-        name: sub.name.trim(),
-        description: sub.description?.trim() || undefined,
-        isActive: sub.isActive ?? true
+        name: sub.name!.trim(),
+        description: sub.description?.trim() || null
       }));
   }
 
-  private mapIsActive(value: unknown): boolean {
-    if (typeof value === 'boolean') {
-      return value;
-    }
-
-    if (typeof value === 'number') {
-      return value !== 0;
-    }
-
-    if (typeof value === 'string') {
-      const normalized = value.trim().toLowerCase();
-      if (['false', '0', 'inactive', 'no', ''].includes(normalized)) {
-        return false;
-      }
-      if (['true', '1', 'active', 'yes'].includes(normalized)) {
-        return true;
-      }
-    }
-
-    return true;
-  }
-
-  private toSubcategoryPayloads(subcategories?: SubcategoryRequest[]): SubcategoryApiPayload[] {
+  private toPatchSubcategoryPayloads(
+    subcategories?: SubcategoryRequest[]
+  ): CategorySubcategoryPatchPayload[] {
     if (!Array.isArray(subcategories)) {
       return [];
     }
 
     return subcategories
-      .filter(sub => sub.name?.trim())
+      .filter(sub => Boolean(sub.name?.trim()))
       .map(sub => ({
-        ...(sub.id?.trim() ? { id: sub.id.trim() } : {}),
-        name: sub.name.trim(),
-        description: sub.description?.trim() ?? '',
-        is_active: sub.isActive ?? true
+        ...(sub.id?.trim() ? { subcategory_id: sub.id.trim() } : {}),
+        name: sub.name!.trim(),
+        description: sub.description?.trim() || null
       }));
   }
 
-  private toApiPayload(data: CategoryRequest): CategoryApiPayload {
-    const now = new Date().toISOString();
+  private toCreatePayload(data: CategoryRequest): CategoryCreatePayload {
+    const name = data.name?.trim();
+    if (!name) {
+      throw new Error('Category name is required.');
+    }
+
     const { imageContentType, imageData } = this.extractImagePayload(data);
+    if (!imageData || !imageContentType) {
+      throw new Error('Category image is required.');
+    }
 
     return {
       image_content_type: imageContentType,
       image_data: imageData,
-      created_at: data.createdAt?.trim() || now,
-      updated_at: now,
-      name: data.name.trim(),
-      description: data.description?.trim() ?? '',
-      is_active: data.isActive,
-      created_by: data.createdBy?.trim() || this.defaultUserId,
-      modified_by: data.modifiedBy?.trim() || this.defaultUserId,
-      subcategories: this.toSubcategoryPayloads(data.subcategories)
+      name,
+      description: data.description?.trim() || null,
+      sub_categories: this.toCreateSubcategoryPayloads(data.subcategories)
     };
   }
 
   private toUpdatePayload(data: CategoryRequest): CategoryUpdatePayload {
-    const now = new Date().toISOString();
-    const { imageContentType, imageData } = this.extractImagePayload(data);
+    const payload: CategoryUpdatePayload = {};
 
-    return {
-      image_content_type: imageContentType,
-      image_data: imageData,
-      created_at: data.createdAt?.trim() || now,
-      updated_at: now,
-      name: data.name.trim(),
-      description: data.description?.trim() ?? '',
-      is_active: data.isActive,
-      modified_by: data.modifiedBy?.trim() || this.defaultUserId,
-      subcategories: this.toSubcategoryPayloads(data.subcategories)
-    };
+    if (
+      data.imageData !== undefined ||
+      data.imageContentType !== undefined ||
+      data.imageUrl !== undefined
+    ) {
+      const { imageContentType, imageData } = this.extractImagePayload(data);
+      payload.image_content_type = imageContentType;
+      payload.image_data = imageData;
+    }
+
+    if (data.name !== undefined) {
+      payload.name = data.name.trim() || null;
+    }
+
+    if (data.description !== undefined) {
+      payload.description = data.description?.trim() || null;
+    }
+
+    if (data.isActive !== undefined) {
+      payload.is_active = data.isActive;
+    }
+
+    if (data.subcategories !== undefined) {
+      payload.sub_categories = this.toPatchSubcategoryPayloads(data.subcategories);
+    }
+
+    return payload;
   }
 
   private extractImagePayload(data: CategoryRequest): {
@@ -392,7 +386,10 @@ export class CategoryService implements CategoryApi {
     const dataUrlMatch = /^data:([^;]+);base64,(.*)$/s.exec(value);
     if (dataUrlMatch) {
       const b64 = this.unwrapDoubleEncodedBase64(dataUrlMatch[2].trim());
-      const mime = this.normalizeMimeType(contentType) || this.normalizeMimeType(dataUrlMatch[1]) || 'image/jpeg';
+      const mime =
+        this.normalizeMimeType(contentType) ||
+        this.normalizeMimeType(dataUrlMatch[1]) ||
+        'image/jpeg';
       return {
         imageUrl: `data:${mime};base64,${b64}`,
         imageData: b64,
@@ -416,7 +413,6 @@ export class CategoryService implements CategoryApi {
       return value;
     }
 
-    // Some endpoints return a base64-encoded base64 image string (e.g. "aVZCT1J..." -> "iVBOR...").
     try {
       const decoded = atob(value);
       const dataUrlMatch = /^data:([^;]+);base64,(.*)$/s.exec(decoded);

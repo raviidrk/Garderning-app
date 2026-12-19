@@ -1,3 +1,8 @@
+export interface ApiSuccessResponse {
+  status: 'Success';
+  msg: string;
+}
+
 export interface Subcategory {
   id?: string;
   categoryId?: string;
@@ -11,30 +16,46 @@ export interface Subcategory {
 }
 
 export interface SubcategoryApiDto {
-  id?: string | null;
-  category_id?: string | null;
-  categoryId?: string | null;
+  subcategory_id: string;
+  category_id: string;
   name: string;
   description?: string | null;
-  is_active?: boolean | null;
-  isActive?: boolean | null;
+  is_active: boolean;
   created_by?: string | null;
   modified_by?: string | null;
   created_at?: string | null;
-  updated_at?: string | null;
+  modified_at?: string | null;
 }
 
-export interface SubcategoryApiPayload {
-  id?: string;
+export interface CategorySubcategoryCreatePayload {
   name: string;
-  description: string;
-  is_active: boolean;
+  description?: string | null;
+}
+
+export interface CategorySubcategoryPatchPayload {
+  subcategory_id?: string | null;
+  name?: string | null;
+  description?: string | null;
+}
+
+export interface SubcategoryCreatePayload {
+  category_id: string;
+  name: string;
+  description?: string | null;
+}
+
+export interface SubcategoryUpdatePayload {
+  category_id?: string | null;
+  name?: string | null;
+  description?: string | null;
+  is_active?: boolean | null;
 }
 
 export interface SubcategoryRequest {
   id?: string;
-  name: string;
-  description?: string;
+  categoryId?: string;
+  name?: string;
+  description?: string | null;
   isActive?: boolean;
 }
 
@@ -50,67 +71,60 @@ export interface Category {
   modifiedBy?: string;
   createdAt: string;
   updatedAt?: string;
+  productCount?: number;
+  subCategoryCount?: number;
   subcategories?: Subcategory[];
 }
 
 export interface CategoryApiDto {
-  id: string;
+  category_id: string;
   name: string;
   description?: string | null;
   image_data?: string | null;
   image_content_type?: string | null;
-  image_url?: string | null;
-  imageUrl?: string | null;
-  is_active?: boolean | null;
-  isActive?: boolean | null;
+  is_active: boolean;
   created_by?: string | null;
   modified_by?: string | null;
   created_at?: string | null;
-  createdAt?: string | null;
-  updated_at?: string | null;
-  updatedAt?: string | null;
-  subcategories?: SubcategoryApiDto[] | null;
+  modified_at?: string | null;
+  product_count?: number;
+  sub_category_count?: number;
+  sub_categories?: SubcategoryApiDto[] | null;
 }
 
-export interface CategoryApiPayload {
-  image_content_type: string | null;
-  image_data: string | null;
-  created_at: string;
-  updated_at: string;
+export interface CategoryCreatePayload {
+  image_content_type: string;
+  image_data: string;
   name: string;
-  description: string;
-  is_active: boolean;
-  created_by: string;
-  modified_by: string;
-  subcategories: SubcategoryApiPayload[];
+  description?: string | null;
+  sub_categories?: CategorySubcategoryCreatePayload[];
 }
 
 export interface CategoryUpdatePayload {
-  image_content_type: string | null;
-  image_data: string | null;
-  created_at: string;
-  updated_at: string;
-  name: string;
-  description: string;
-  is_active: boolean;
-  modified_by: string;
-  subcategories: SubcategoryApiPayload[];
+  image_content_type?: string | null;
+  image_data?: string | null;
+  name?: string | null;
+  description?: string | null;
+  is_active?: boolean | null;
+  sub_categories?: CategorySubcategoryPatchPayload[] | null;
 }
 
 export interface CategoryRequest {
-  name: string;
-  description?: string;
+  name?: string;
+  description?: string | null;
   imageUrl?: string;
-  imageData?: string;
-  imageContentType?: string;
-  isActive: boolean;
-  createdBy?: string;
-  modifiedBy?: string;
-  createdAt?: string;
+  imageData?: string | null;
+  imageContentType?: string | null;
+  isActive?: boolean;
   subcategories?: SubcategoryRequest[];
 }
 
 export interface CategoryQuery {
   search?: string;
+  activeOnly?: boolean;
+}
+
+export interface SubcategoryQuery {
+  categoryId?: string;
   activeOnly?: boolean;
 }

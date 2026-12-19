@@ -233,6 +233,18 @@
   min-width: 200px;
 }
 
+.col-count {
+  width: 140px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.category-count {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #16221b;
+}
+
 .col-status {
   width: 180px;
   text-align: center;
@@ -450,7 +462,8 @@
   border-bottom-color: #27272a;
 }
 
-:host-context(.dark) .category-name {
+:host-context(.dark) .category-name,
+:host-context(.dark) .category-count {
   color: #f4f4f5;
 }
 

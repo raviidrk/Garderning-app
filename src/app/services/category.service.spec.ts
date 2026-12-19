@@ -21,7 +21,7 @@ describe('CategoryService', () => {
     httpMock.verify();
   });
 
-  it('should fetch categories from GET API and map image_content_type, image_data, and subcategories', () => {
+  it('should fetch categories from GET /category items response and map category_id and counts', () => {
     service.getAll().subscribe(categories => {
       expect(categories.length).toBe(1);
       expect(categories[0].id).toBe('CAT000001');
@@ -33,169 +33,34 @@ describe('CategoryService', () => {
       expect(categories[0].createdBy).toBe('USR000001');
       expect(categories[0].modifiedBy).toBe('USR000001');
       expect(categories[0].createdAt).toBe('2026-12-12T20:35:54+05:30');
-      expect(categories[0].updatedAt).toBe('2026-12-12T20:35:54+05:30');
-      expect(categories[0].subcategories).toEqual([
-        {
-          id: 'SUB000001',
-          categoryId: 'CAT000001',
-          name: 'Leafy Greens',
-          description: 'Fresh leafy vegetables',
-          isActive: true,
-          createdBy: 'USR000001',
-          modifiedBy: 'USR000001',
-          createdAt: '2026-12-16T18:08:49.171Z',
-          updatedAt: '2026-12-16T18:08:49.171Z'
-        }
-      ]);
+      expect(categories[0].updatedAt).toBe('2026-12-17T19:22:54+05:30');
+      expect(categories[0].productCount).toBe(3);
+      expect(categories[0].subCategoryCount).toBe(1);
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true&offset=0&limit=100'
+      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true'
     );
     expect(req.request.method).toBe('GET');
 
-    req.flush([
-      {
-        id: 'CAT000001',
-        name: 'Vegetables',
-        description: 'Vegetable',
-        image_data: '/9j/4AAQ',
-        image_content_type: 'image/jpg',
-        is_active: true,
-        created_by: 'USR000001',
-        modified_by: 'USR000001',
-        created_at: '2026-12-12T20:35:54+05:30',
-        updated_at: '2026-12-12T20:35:54+05:30',
-        subcategories: [
-          {
-            id: 'SUB000001',
-            category_id: 'CAT000001',
-            name: 'Leafy Greens',
-            description: 'Fresh leafy vegetables',
-            is_active: true,
-            created_by: 'USR000001',
-            modified_by: 'USR000001',
-            created_at: '2026-12-16T18:08:49.171Z',
-            updated_at: '2026-12-16T18:08:49.171Z'
-          }
-        ]
-      }
-    ]);
-  });
-
-  it('should map string false active flags as inactive', () => {
-    service.getAll().subscribe(categories => {
-      expect(categories[0].isActive).toBe(false);
-      expect(categories[0].subcategories?.[0].isActive).toBe(false);
-    });
-
-    const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true&offset=0&limit=100'
-    );
-    req.flush([
-      {
-        id: 'CAT000001',
-        name: 'Garden Tools',
-        is_active: 'false',
-        subcategories: [
-          {
-            id: 'SUB000001',
-            category_id: 'CAT000001',
-            name: 'Hand Tools',
-            is_active: 'false'
-          }
-        ]
-      }
-    ]);
-  });
-
-  it('should create a category with POST API payload including USR000001 and subcategories', () => {
-    service
-      .create({
-        name: 'Vegetables',
-        description: 'Vegetable',
-        imageUrl: 'data:image/png;base64,iVBORw0KGgo=',
-        isActive: true,
-        subcategories: [
-          { name: 'Leafy Greens' }
-        ]
-      })
-      .subscribe(created => {
-        expect(created.id).toBe('CAT000001');
-        expect(created.name).toBe('Vegetables');
-        expect(created.imageUrl).toBe('data:image/png;base64,iVBORw0KGgo=');
-        expect(created.subcategories?.length).toBe(1);
-      });
-
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category');
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual(
-      expect.objectContaining({
-        name: 'Vegetables',
-        description: 'Vegetable',
-        image_content_type: 'image/png',
-        image_data: 'iVBORw0KGgo=',
-        is_active: true,
-        created_by: 'USR000001',
-        modified_by: 'USR000001',
-        subcategories: [
-          {
-            name: 'Leafy Greens',
-            description: '',
-            is_active: true
-          }
-        ]
-      })
-    );
-    expect(req.request.body.created_at).toBeTruthy();
-    expect(req.request.body.updated_at).toBeTruthy();
-
     req.flush({
-      id: 'CAT000001',
-      name: 'Vegetables',
-      description: 'Vegetable',
-      image_data: 'iVBORw0KGgo=',
-      image_content_type: 'image/png',
-      is_active: true,
-      created_by: 'USR000001',
-      modified_by: 'USR000001',
-      created_at: '2026-12-15T17:03:07.659Z',
-      updated_at: '2026-12-15T17:03:07.659Z',
-      subcategories: [
+      items: [
         {
-          id: 'SUB000001',
           category_id: 'CAT000001',
-          name: 'Leafy Greens',
-          description: '',
-          is_active: true
+          name: 'Vegetables',
+          description: 'Vegetable',
+          image_data: '/9j/4AAQ',
+          image_content_type: 'image/jpg',
+          is_active: true,
+          created_by: 'USR000001',
+          modified_by: 'USR000001',
+          created_at: '2026-12-12T20:35:54+05:30',
+          modified_at: '2026-12-17T19:22:54+05:30',
+          product_count: 3,
+          sub_category_count: 1
         }
       ]
     });
-  });
-
-  it('should handle empty image_data gracefully', () => {
-    service.getAll().subscribe(categories => {
-      expect(categories.length).toBe(1);
-      expect(categories[0].imageUrl).toBeUndefined();
-    });
-
-    const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true&offset=0&limit=100'
-    );
-    req.flush([
-      {
-        id: 'CAT000001',
-        name: 'Vegetables',
-        description: 'Vegetable',
-        image_data: '',
-        image_content_type: 'image/jpg',
-        is_active: true,
-        created_by: 'USR000001',
-        modified_by: 'USR000001',
-        created_at: '2026-12-12T20:35:54+05:30',
-        updated_at: '2026-12-12T20:35:54+05:30'
-      }
-    ]);
   });
 
   it('should pass include_inactive=false when activeOnly is true', () => {
@@ -204,24 +69,39 @@ describe('CategoryService', () => {
     });
 
     const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false&offset=0&limit=100'
+      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false'
     );
     expect(req.request.method).toBe('GET');
-    req.flush([]);
+    req.flush({ items: [] });
   });
 
-  it('should fetch a single category with GET /category/{category_id}', () => {
-    service.getById('CAT000001').subscribe(category => {
+  it('should fetch category detail with sub_categories using subcategory_id', () => {
+    service.getById('CAT000001', true).subscribe(category => {
       expect(category.id).toBe('CAT000001');
       expect(category.name).toBe('Vegetables');
       expect(category.imageUrl).toBe('data:image/jpeg;base64,/9j/4AAQ');
+      expect(category.subcategories).toEqual([
+        {
+          id: 'SUB000001',
+          categoryId: 'CAT000001',
+          name: 'Brinjal',
+          description: 'Brinjal vegetable',
+          isActive: true,
+          createdBy: 'USR000001',
+          modifiedBy: 'USR000001',
+          createdAt: '2026-12-12T20:35:54+05:30',
+          updatedAt: '2026-12-17T19:22:56+05:30'
+        }
+      ]);
     });
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    const req = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category/CAT000001?include_inactive=true'
+    );
     expect(req.request.method).toBe('GET');
 
     req.flush({
-      id: 'CAT000001',
+      category_id: 'CAT000001',
       name: 'Vegetables',
       description: 'Vegetable',
       image_data: '/9j/4AAQ',
@@ -230,29 +110,86 @@ describe('CategoryService', () => {
       created_by: 'USR000001',
       modified_by: 'USR000001',
       created_at: '2026-12-12T20:35:54+05:30',
-      updated_at: '2026-12-12T20:35:54+05:30'
+      modified_at: '2026-12-17T19:22:54+05:30',
+      sub_categories: [
+        {
+          subcategory_id: 'SUB000001',
+          category_id: 'CAT000001',
+          name: 'Brinjal',
+          description: 'Brinjal vegetable',
+          is_active: true,
+          created_by: 'USR000001',
+          modified_by: 'USR000001',
+          created_at: '2026-12-12T20:35:54+05:30',
+          modified_at: '2026-12-17T19:22:56+05:30'
+        }
+      ]
     });
   });
 
-  it('should delete a subcategory with the modified_by query parameter', () => {
-    service.deleteSubcategory('SUB000001', 'USR000001').subscribe();
+  it('should create a category with the new POST /category payload and return SuccessResponse', () => {
+    service
+      .create({
+        name: 'Vegetables',
+        description: 'Vegetable',
+        imageUrl: 'data:image/png;base64,iVBORw0KGgo=',
+        subcategories: [{ name: 'Leafy Greens', description: 'Fresh greens' }]
+      })
+      .subscribe(response => {
+        expect(response).toEqual({ status: 'Success', msg: 'Category created' });
+      });
 
-    const req = httpMock.expectOne(
-      request =>
-        request.url === 'http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001' &&
-        request.params.get('modified_by') === 'USR000001'
-    );
-    expect(req.request.method).toBe('DELETE');
-    req.flush(null);
+    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      name: 'Vegetables',
+      description: 'Vegetable',
+      image_content_type: 'image/png',
+      image_data: 'iVBORw0KGgo=',
+      sub_categories: [
+        {
+          name: 'Leafy Greens',
+          description: 'Fresh greens'
+        }
+      ]
+    });
+
+    req.flush({ status: 'Success', msg: 'Category created' }, { status: 201, statusText: 'Created' });
   });
 
-  it('should update a category with PATCH /category/{category_id}', () => {
+  it('should reject create when image is missing without sending a request', () => {
+    let errorMsg = '';
+    service.create({ name: 'Vegetables' }).subscribe({
+      error: (err: Error) => {
+        errorMsg = err.message;
+      }
+    });
+
+    expect(errorMsg).toBe('Category image is required.');
+    httpMock.expectNone('http://192.168.1.6:8000/api/v1.0/category');
+  });
+
+  it('should update a category with partial PATCH /category/{category_id}', () => {
+    service
+      .update('CAT000001', {
+        isActive: false
+      })
+      .subscribe(response => {
+        expect(response).toEqual({ status: 'Success', msg: 'Category updated' });
+      });
+
+    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ is_active: false });
+    req.flush({ status: 'Success', msg: 'Category updated' });
+  });
+
+  it('should map sub_categories with subcategory_id on full PATCH /category/{category_id}', () => {
     service
       .update('CAT000001', {
         name: 'Fresh Vegetables',
         description: 'Organic vegetables',
-        isActive: false,
-        createdAt: '2026-12-12T20:35:54+05:30',
+        isActive: true,
         subcategories: [
           {
             id: 'SUB000001',
@@ -262,73 +199,54 @@ describe('CategoryService', () => {
           }
         ]
       })
-      .subscribe(updated => {
-        expect(updated.id).toBe('CAT000001');
-        expect(updated.name).toBe('Fresh Vegetables');
-        expect(updated.isActive).toBe(false);
-        expect(updated.subcategories?.length).toBe(1);
-      });
+      .subscribe();
 
     const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
     expect(req.request.method).toBe('PATCH');
-    expect(req.request.body).toEqual(
-      expect.objectContaining({
-        name: 'Fresh Vegetables',
-        description: 'Organic vegetables',
-        is_active: false,
-        created_at: '2026-12-12T20:35:54+05:30',
-        modified_by: 'USR000001',
-        subcategories: [
-          {
-            id: 'SUB000001',
-            name: 'Leafy Greens',
-            description: 'Fresh leafy greens',
-            is_active: true
-          }
-        ]
-      })
-    );
-    expect(req.request.body.created_by).toBeUndefined();
-    expect(req.request.body.updated_at).toBeTruthy();
-
-    req.flush({
-      id: 'CAT000001',
+    expect(req.request.body).toEqual({
       name: 'Fresh Vegetables',
       description: 'Organic vegetables',
-      image_data: '',
-      image_content_type: '',
-      is_active: false,
-      created_by: 'USR000001',
-      modified_by: 'USR000001',
-      created_at: '2026-12-12T20:35:54+05:30',
-      updated_at: '2026-12-15T17:45:00Z',
-      subcategories: [
+      is_active: true,
+      sub_categories: [
         {
-          id: 'SUB000001',
-          category_id: 'CAT000001',
+          subcategory_id: 'SUB000001',
           name: 'Leafy Greens',
-          description: 'Fresh leafy greens',
-          is_active: true
+          description: 'Fresh leafy greens'
         }
       ]
     });
+    req.flush({ status: 'Success', msg: 'Category updated' });
   });
 
-  it('should handle empty response body on PATCH /category/{category_id}', () => {
+  it('should unwrap double-encoded image_data on PATCH and send null when image_data is empty', () => {
+    // "aVZCT1J3MEtHZ289" is base64("iVBORw0KGgo=")
     service
       .update('CAT000001', {
-        name: 'Vegetables',
-        description: 'Vegetable',
-        isActive: false
+        imageData: 'aVZCT1J3MEtHZ289',
+        imageContentType: 'image/png'
       })
-      .subscribe(updated => {
-        expect(updated.id).toBe('CAT000001');
-        expect(updated.isActive).toBe(false);
-      });
+      .subscribe();
 
-    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
-    expect(req.request.method).toBe('PATCH');
-    req.flush(null, { status: 204, statusText: 'No Content' });
+    const patchWithImage = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    expect(patchWithImage.request.method).toBe('PATCH');
+    expect(patchWithImage.request.body.image_data).toBe('iVBORw0KGgo=');
+    expect(patchWithImage.request.body.image_content_type).toBe('image/png');
+    patchWithImage.flush({ status: 'Success', msg: 'Category updated' });
+
+    service
+      .update('CAT000001', {
+        imageData: '',
+        imageContentType: 'image/png'
+      })
+      .subscribe();
+
+    const patchWithoutImage = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category/CAT000001'
+    );
+    expect(patchWithoutImage.request.method).toBe('PATCH');
+    expect(patchWithoutImage.request.body.image_data).toBeNull();
+    expect(patchWithoutImage.request.body.image_content_type).toBeNull();
+    patchWithoutImage.flush({ status: 'Success', msg: 'Category updated' });
   });
 
   it('should delete a category with DELETE /category/{category_id}', () => {
@@ -341,45 +259,120 @@ describe('CategoryService', () => {
 
     const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
     expect(req.request.method).toBe('DELETE');
-    req.flush(null);
-
+    req.flush(null, { status: 204, statusText: 'No Content' });
     expect(completed).toBe(true);
   });
 
-  it('should unwrap double-encoded image_data on PATCH and send null when image_data is empty', () => {
-    // "aVZCT1J3MEtHZ289" is base64("iVBORw0KGgo=")
-    service
-      .update('CAT000001', {
-        name: 'Vegetables',
-        description: 'Vegetable',
-        imageData: 'aVZCT1J3MEtHZ289',
-        imageContentType: 'image/png',
-        isActive: true
-      })
-      .subscribe();
+  it('should fetch subcategories from GET /subcategory using subcategory_id', () => {
+    service.getSubcategories({ categoryId: 'CAT000001', activeOnly: false }).subscribe(items => {
+      expect(items).toEqual([
+        {
+          id: 'SUB000001',
+          categoryId: 'CAT000001',
+          name: 'Brinjal',
+          description: 'Brinjal vegetable',
+          isActive: true,
+          createdBy: 'USR000001',
+          modifiedBy: 'USR000001',
+          createdAt: '2026-12-12T20:35:54+05:30',
+          updatedAt: '2026-12-17T19:22:56+05:30'
+        }
+      ]);
+    });
 
-    const patchWithImage = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
-    expect(patchWithImage.request.method).toBe('PATCH');
-    expect(patchWithImage.request.body.image_data).toBe('iVBORw0KGgo=');
-    expect(patchWithImage.request.body.image_content_type).toBe('image/png');
-    patchWithImage.flush(null, { status: 204, statusText: 'No Content' });
-
-    service
-      .update('CAT000001', {
-        name: 'Vegetables',
-        description: 'Vegetable',
-        imageData: '',
-        imageContentType: 'image/png',
-        isActive: true
-      })
-      .subscribe();
-
-    const patchWithoutImage = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category/CAT000001'
+    const req = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true&category_id=CAT000001'
     );
-    expect(patchWithoutImage.request.method).toBe('PATCH');
-    expect(patchWithoutImage.request.body.image_data).toBeNull();
-    expect(patchWithoutImage.request.body.image_content_type).toBeNull();
-    patchWithoutImage.flush(null, { status: 204, statusText: 'No Content' });
+    expect(req.request.method).toBe('GET');
+    req.flush({
+      items: [
+        {
+          subcategory_id: 'SUB000001',
+          category_id: 'CAT000001',
+          name: 'Brinjal',
+          description: 'Brinjal vegetable',
+          is_active: true,
+          created_by: 'USR000001',
+          modified_by: 'USR000001',
+          created_at: '2026-12-12T20:35:54+05:30',
+          modified_at: '2026-12-17T19:22:56+05:30'
+        }
+      ]
+    });
+  });
+
+  it('should create a subcategory with POST /subcategory', () => {
+    service
+      .createSubcategory({
+        categoryId: 'CAT000001',
+        name: 'Tomato',
+        description: 'Fresh tomatoes'
+      })
+      .subscribe(response => {
+        expect(response).toEqual({ status: 'Success', msg: 'Subcategory created' });
+      });
+
+    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      category_id: 'CAT000001',
+      name: 'Tomato',
+      description: 'Fresh tomatoes'
+    });
+    req.flush(
+      { status: 'Success', msg: 'Subcategory created' },
+      { status: 201, statusText: 'Created' }
+    );
+  });
+
+  it('should update a subcategory with PATCH /subcategory/{subcategory_id}', () => {
+    service
+      .updateSubcategory('SUB000001', { isActive: true })
+      .subscribe(response => {
+        expect(response).toEqual({ status: 'Success', msg: 'Subcategory updated' });
+      });
+
+    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ is_active: true });
+    req.flush({ status: 'Success', msg: 'Subcategory updated' });
+  });
+
+  it('should delete a subcategory without modified_by query parameter', () => {
+    service.deleteSubcategory('SUB000001').subscribe();
+
+    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    expect(req.request.method).toBe('DELETE');
+    expect(req.request.params.keys().length).toBe(0);
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('should handle empty image_data gracefully', () => {
+    service.getAll().subscribe(categories => {
+      expect(categories.length).toBe(1);
+      expect(categories[0].imageUrl).toBeUndefined();
+    });
+
+    const req = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=true'
+    );
+    req.flush({
+      items: [
+        {
+          category_id: 'CAT000001',
+          name: 'Vegetables',
+          description: 'Vegetable',
+          image_data: '',
+          image_content_type: 'image/jpg',
+          is_active: true,
+          created_by: 'USR000001',
+          modified_by: 'USR000001',
+          created_at: '2026-12-12T20:35:54+05:30',
+          modified_at: '2026-12-12T20:35:54+05:30',
+          product_count: 0,
+          sub_category_count: 0
+        }
+      ]
+    });
   });
 });

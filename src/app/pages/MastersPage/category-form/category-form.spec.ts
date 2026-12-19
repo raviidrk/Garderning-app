@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
@@ -10,6 +10,7 @@ import { CategoryService } from '../../../services/category.service';
 describe('CategoryForm', () => {
   let component: CategoryForm;
   let fixture: ComponentFixture<CategoryForm>;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -22,10 +23,15 @@ describe('CategoryForm', () => {
       ]
     }).compileComponents();
 
+    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(CategoryForm);
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    httpMock.verify();
   });
 
   it('should create with Angular Material form controls and subcategories section without active toggle', () => {
@@ -47,6 +53,15 @@ describe('CategoryForm', () => {
     component.removeSubcategory(1);
     fixture.detectChanges();
     expect(component.subcategoryControls.length).toBe(1);
+  });
+
+  it('should require an image when creating a new category', () => {
+    component.form.patchValue({ name: 'Seeds' });
+    component.submit();
+    fixture.detectChanges();
+
+    expect(component.imageError()).toBe('Category image is required.');
+    httpMock.expectNone('http://192.168.1.6:8000/api/v1.0/category');
   });
 
   it('should update image preview signal immediately on file select and clear on remove', async () => {
@@ -151,7 +166,7 @@ describe('CategoryForm', () => {
     expect(component.errorMessage()).toContain('subcategory name');
   });
 
-  it('should disable inactive subcategory fields and offer activation', () => {
+  it('should disable inactive subcategory fields and reactivate via PATCH /subcategory/{id}', () => {
     component.category = {
       id: 'CAT000001',
       name: 'Garden Tools',
@@ -188,6 +203,10 @@ describe('CategoryForm', () => {
     expect(fixture.nativeElement.querySelector('button[aria-label="Remove subcategory"]')).toBeNull();
 
     component.activateSubcategory(0);
+    const req = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ is_active: true });
+    req.flush({ status: 'Success', msg: 'Subcategory updated' });
     fixture.detectChanges();
 
     expect(subcategory.controls.isActive.value).toBe(true);

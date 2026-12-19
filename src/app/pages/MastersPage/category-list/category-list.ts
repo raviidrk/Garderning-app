@@ -96,6 +96,8 @@ export class CategoryList implements OnInit {
   readonly displayedColumns: string[] = [
     'image',
     'name',
+    'subCategoryCount',
+    'productCount',
     'status',
     'actions'
   ];
@@ -168,7 +170,13 @@ export class CategoryList implements OnInit {
       return;
     }
 
-    this.openCategoryDialog(category);
+    this.errorMessage.set('');
+    this.categoryApi.getById(category.id, true).subscribe({
+      next: detail => this.openCategoryDialog(detail),
+      error: error => {
+        this.errorMessage.set(error.message);
+      }
+    });
   }
 
   activateCategory(category: Category): void {
@@ -177,7 +185,7 @@ export class CategoryList implements OnInit {
     }
 
     this.activatingCategoryId.set(category.id);
-    this.categoryApi.update(category.id, { ...category, isActive: true }).subscribe({
+    this.categoryApi.update(category.id, { isActive: true }).subscribe({
       next: () => {
         this.activatingCategoryId.set(null);
         this.loadCategories();
@@ -229,24 +237,7 @@ export class CategoryList implements OnInit {
     dialogRef.afterClosed().subscribe(confirmed => {
       if (!confirmed) return;
 
-      const request = {
-        name: category.name,
-        description: category.description,
-        imageUrl: category.imageUrl,
-        imageData: category.imageData,
-        imageContentType: category.imageContentType,
-        isActive: false,
-        createdBy: category.createdBy,
-        createdAt: category.createdAt,
-        subcategories: category.subcategories?.map(sub => ({
-          id: sub.id,
-          name: sub.name,
-          description: sub.description,
-          isActive: sub.isActive
-        }))
-      };
-
-      this.categoryApi.update(category.id, request).subscribe({
+      this.categoryApi.update(category.id, { isActive: false }).subscribe({
 
         next: () => {
           this.loadCategories();

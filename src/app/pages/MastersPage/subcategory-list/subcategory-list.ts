@@ -10,8 +10,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { forkJoin } from 'rxjs';
 
-import { Category } from '../../../models/category.model';
+import { Category, Subcategory } from '../../../models/category.model';
 import { CATEGORY_API } from '../../../services/category-api';
 import { CategoryForm } from '../category-form/category-form';
 
@@ -83,10 +84,9 @@ export class SubcategoryList implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialogRef = inject(MatDialogRef<SubcategoryList>);
 
-  private readonly currentUserId = 'USR000001';
-
   readonly pageSize = 6;
   readonly categories = signal<Category[]>([]);
+  readonly subcategories = signal<Subcategory[]>([]);
   readonly loading = signal(false);
   readonly errorMessage = signal('');
   readonly searchTerm = signal('');
@@ -102,17 +102,23 @@ export class SubcategoryList implements OnInit {
   readonly filteredRows = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
     const categoryId = this.selectedCategoryId();
+    const categoryMap = new Map(this.categories().map(category => [category.id, category]));
 
-    return this.categories()
-      .flatMap(category =>
-        (category.subcategories ?? []).map(subcategory => ({
+    return this.subcategories()
+      .map((subcategory): SubcategoryRow | null => {
+        const category = subcategory.categoryId ? categoryMap.get(subcategory.categoryId) : undefined;
+        if (!category) {
+          return null;
+        }
+        return {
           id: subcategory.id,
           name: subcategory.name,
           description: subcategory.description,
           isActive: subcategory.isActive,
           category
-        }))
-      )
+        };
+      })
+      .filter((row): row is SubcategoryRow => row !== null)
       .filter(row => !categoryId || row.category.id === categoryId)
       .filter(row =>
         !search ||
@@ -146,9 +152,13 @@ export class SubcategoryList implements OnInit {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.categoryApi.getAll({ activeOnly: true }).subscribe({
-      next: categories => {
+    forkJoin({
+      categories: this.categoryApi.getAll({ activeOnly: true }),
+      subcategories: this.categoryApi.getSubcategories({ activeOnly: false })
+    }).subscribe({
+      next: ({ categories, subcategories }) => {
         this.categories.set(categories);
+        this.subcategories.set(subcategories);
         this.pageIndex.set(Math.min(this.pageIndex(), this.totalPages() - 1));
         this.loading.set(false);
       },
@@ -178,18 +188,26 @@ export class SubcategoryList implements OnInit {
       return;
     }
 
-    const dialogRef = this.dialog.open(CategoryForm, {
-      width: '660px',
-      maxWidth: '95vw',
-      maxHeight: '90vh',
-      disableClose: true,
-      data: { category: row.category }
-    });
+    this.errorMessage.set('');
+    this.categoryApi.getById(row.category.id, true).subscribe({
+      next: category => {
+        const dialogRef = this.dialog.open(CategoryForm, {
+          width: '660px',
+          maxWidth: '95vw',
+          maxHeight: '90vh',
+          disableClose: true,
+          data: { category }
+        });
 
-    dialogRef.afterClosed().subscribe(saved => {
-      if (saved) {
-        this.loadCategories();
-        this.snackBar.open('Category updated successfully.', 'Dismiss', { duration: 3000 });
+        dialogRef.afterClosed().subscribe(saved => {
+          if (saved) {
+            this.loadCategories();
+            this.snackBar.open('Category updated successfully.', 'Dismiss', { duration: 3000 });
+          }
+        });
+      },
+      error: error => {
+        this.errorMessage.set(error.message || 'Unable to load category details.');
       }
     });
   }
@@ -213,7 +231,7 @@ export class SubcategoryList implements OnInit {
       }
 
       this.deletingId.set(subcategoryId);
-      this.categoryApi.deleteSubcategory(subcategoryId, this.currentUserId).subscribe({
+      this.categoryApi.deleteSubcategory(subcategoryId).subscribe({
         next: () => {
           this.deletingId.set(null);
           this.loadCategories();
@@ -234,17 +252,7 @@ export class SubcategoryList implements OnInit {
     }
 
     this.activatingId.set(subcategoryId);
-    this.categoryApi.update(row.category.id, {
-      ...row.category,
-      isActive: row.category.isActive,
-      modifiedBy: this.currentUserId,
-      subcategories: (row.category.subcategories ?? []).map(subcategory => ({
-        id: subcategory.id,
-        name: subcategory.name,
-        description: subcategory.description,
-        isActive: subcategory.id === subcategoryId ? true : subcategory.isActive
-      }))
-    }).subscribe({
+    this.categoryApi.updateSubcategory(subcategoryId, { isActive: true }).subscribe({
       next: () => {
         this.activatingId.set(null);
         this.loadCategories();

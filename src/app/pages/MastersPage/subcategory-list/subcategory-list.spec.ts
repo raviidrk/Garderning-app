@@ -14,6 +14,40 @@ describe('SubcategoryList', () => {
   let fixture: ComponentFixture<SubcategoryList>;
   let httpMock: HttpTestingController;
 
+  const flushInitialData = (): void => {
+    const catReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false'
+    );
+    expect(catReq.request.method).toBe('GET');
+    catReq.flush({
+      items: [
+        { category_id: 'CAT000001', name: 'Garden Tools', is_active: true },
+        { category_id: 'CAT000002', name: 'Plants', is_active: true }
+      ]
+    });
+
+    const subReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true'
+    );
+    expect(subReq.request.method).toBe('GET');
+    subReq.flush({
+      items: [
+        ...Array.from({ length: 7 }, (_value, index) => ({
+          subcategory_id: `SUB00000${index + 1}`,
+          category_id: 'CAT000001',
+          name: index === 6 ? 'Watering Can' : `Tool ${index + 1}`,
+          is_active: true
+        })),
+        {
+          subcategory_id: 'SUB000008',
+          category_id: 'CAT000002',
+          name: 'Indoor Plants',
+          is_active: true
+        }
+      ]
+    });
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SubcategoryList],
@@ -30,31 +64,7 @@ describe('SubcategoryList', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false&offset=0&limit=100'
-    );
-    expect(req.request.method).toBe('GET');
-    req.flush([
-      {
-        id: 'CAT000001',
-        name: 'Garden Tools',
-        is_active: true,
-        subcategories: Array.from({ length: 7 }, (_value, index) => ({
-          id: `SUB00000${index + 1}`,
-          category_id: 'CAT000001',
-          name: index === 6 ? 'Watering Can' : `Tool ${index + 1}`,
-          is_active: true
-        }))
-      },
-      {
-        id: 'CAT000002',
-        name: 'Plants',
-        is_active: true,
-        subcategories: [
-          { id: 'SUB000008', category_id: 'CAT000002', name: 'Indoor Plants', is_active: true }
-        ]
-      }
-    ]);
+    flushInitialData();
   });
 
   afterEach(() => {
@@ -79,7 +89,7 @@ describe('SubcategoryList', () => {
     expect(component.pageIndex()).toBe(0);
   });
 
-  it('reloads subcategories in the open dialog after the category editor saves', () => {
+  it('loads category details before editing and reloads lists after saving', () => {
     const dialog = (component as unknown as { dialog: MatDialog }).dialog;
     const openSpy = vi.spyOn(dialog, 'open').mockReturnValue({
       afterClosed: () => of(true)
@@ -87,29 +97,57 @@ describe('SubcategoryList', () => {
 
     const row = component.visibleRows()[0];
     component.editCategory(row);
+
+    const detailReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category/CAT000001?include_inactive=true'
+    );
+    expect(detailReq.request.method).toBe('GET');
+    detailReq.flush({
+      category_id: 'CAT000001',
+      name: 'Garden Tools',
+      is_active: true,
+      sub_categories: [
+        {
+          subcategory_id: 'SUB000001',
+          category_id: 'CAT000001',
+          name: 'Tool 1',
+          is_active: true
+        }
+      ]
+    });
+
     expect(openSpy).toHaveBeenCalledWith(
       CategoryForm,
-      expect.objectContaining({ data: { category: row.category } })
+      expect.objectContaining({
+        data: {
+          category: expect.objectContaining({
+            id: 'CAT000001',
+            subcategories: [expect.objectContaining({ id: 'SUB000001' })]
+          })
+        }
+      })
     );
 
-    const req = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false&offset=0&limit=100'
+    const reloadCatReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false'
     );
-    req.flush([
-      {
-        id: 'CAT000001',
-        name: 'Updated Garden Tools',
-        is_active: true,
-        subcategories: [
-          {
-            id: 'SUB000001',
-            category_id: 'CAT000001',
-            name: 'Updated Tool',
-            is_active: true
-          }
-        ]
-      }
-    ]);
+    reloadCatReq.flush({
+      items: [{ category_id: 'CAT000001', name: 'Updated Garden Tools', is_active: true }]
+    });
+
+    const reloadSubReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true'
+    );
+    reloadSubReq.flush({
+      items: [
+        {
+          subcategory_id: 'SUB000001',
+          category_id: 'CAT000001',
+          name: 'Updated Tool',
+          is_active: true
+        }
+      ]
+    });
 
     expect(component.categories()[0].name).toBe('Updated Garden Tools');
     expect(component.visibleRows()[0].name).toBe('Updated Tool');
@@ -121,6 +159,24 @@ describe('SubcategoryList', () => {
       'button[aria-label="Edit category"]'
     ) as HTMLButtonElement;
     editButton.click();
+
+    const detailReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category/CAT000001?include_inactive=true'
+    );
+    detailReq.flush({
+      category_id: 'CAT000001',
+      name: 'Garden Tools',
+      is_active: true,
+      sub_categories: [
+        {
+          subcategory_id: 'SUB000001',
+          category_id: 'CAT000001',
+          name: 'Tool 1',
+          is_active: true
+        }
+      ]
+    });
+
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -134,56 +190,67 @@ describe('SubcategoryList', () => {
     TestBed.inject(MatDialog).closeAll();
   });
 
-  it('reactivates an inactive subcategory through its category and refreshes the list', () => {
-    const category = component.categories()[0];
-    component.categories.set([{
-      ...category,
-      subcategories: [
-        { id: 'SUB000001', name: 'Hand Tools', isActive: false }
-      ]
-    }]);
+  it('reactivates an inactive subcategory via PATCH /subcategory/{id} and refreshes', () => {
+    component.subcategories.set([
+      { id: 'SUB000001', categoryId: 'CAT000001', name: 'Hand Tools', isActive: false }
+    ]);
 
     component.activateSubcategory(component.filteredRows()[0]);
 
-    const patchReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/category/CAT000001');
+    const patchReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
     expect(patchReq.request.method).toBe('PATCH');
-    expect(patchReq.request.body.subcategories).toEqual([
-      { id: 'SUB000001', name: 'Hand Tools', description: '', is_active: true }
-    ]);
-    patchReq.flush({
-      id: 'CAT000001',
-      name: 'Garden Tools',
-      is_active: true,
-      subcategories: [
-        { id: 'SUB000001', category_id: 'CAT000001', name: 'Hand Tools', is_active: true }
-      ]
+    expect(patchReq.request.body).toEqual({ is_active: true });
+    patchReq.flush({ status: 'Success', msg: 'Subcategory updated' });
+
+    const reloadCatReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false'
+    );
+    reloadCatReq.flush({
+      items: [{ category_id: 'CAT000001', name: 'Garden Tools', is_active: true }]
     });
 
-    const reloadReq = httpMock.expectOne(
-      'http://192.168.1.6:8000/api/v1.0/category?include_inactive=false&offset=0&limit=100'
+    const reloadSubReq = httpMock.expectOne(
+      'http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true'
     );
-    reloadReq.flush([
-      {
-        id: 'CAT000001',
-        name: 'Garden Tools',
-        is_active: true,
-        subcategories: [
-          { id: 'SUB000001', category_id: 'CAT000001', name: 'Hand Tools', is_active: true }
-        ]
-      }
-    ]);
+    reloadSubReq.flush({
+      items: [
+        {
+          subcategory_id: 'SUB000001',
+          category_id: 'CAT000001',
+          name: 'Hand Tools',
+          is_active: true
+        }
+      ]
+    });
 
     expect(component.filteredRows()[0].isActive).toBe(true);
   });
 
+  it('deletes a subcategory without modified_by query parameter', () => {
+    const dialog = (component as unknown as { dialog: MatDialog }).dialog;
+    vi.spyOn(dialog, 'open').mockReturnValue({
+      afterClosed: () => of(true)
+    } as MatDialogRef<unknown>);
+
+    component.deleteSubcategory(component.filteredRows()[0]);
+
+    const deleteReq = httpMock.expectOne('http://192.168.1.6:8000/api/v1.0/subcategory/SUB000001');
+    expect(deleteReq.request.method).toBe('DELETE');
+    expect(deleteReq.request.params.keys().length).toBe(0);
+    deleteReq.flush(null, { status: 204, statusText: 'No Content' });
+
+    httpMock
+      .expectOne('http://192.168.1.6:8000/api/v1.0/category?include_inactive=false')
+      .flush({ items: [] });
+    httpMock
+      .expectOne('http://192.168.1.6:8000/api/v1.0/subcategory?include_inactive=true')
+      .flush({ items: [] });
+  });
+
   it('disables edit and delete for inactive subcategories while allowing activation', () => {
-    const category = component.categories()[0];
-    component.categories.set([{
-      ...category,
-      subcategories: [
-        { id: 'SUB000001', name: 'Hand Tools', isActive: false }
-      ]
-    }]);
+    component.subcategories.set([
+      { id: 'SUB000001', categoryId: 'CAT000001', name: 'Hand Tools', isActive: false }
+    ]);
     fixture.detectChanges();
 
     const editButton = fixture.nativeElement.querySelector(
